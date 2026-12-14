@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="AljawharPostView">
+        <attr name="postTitle" format="string" />
+        <attr name="postPhoto" format="reference" />
+    </declare-styleable>
+</resources>

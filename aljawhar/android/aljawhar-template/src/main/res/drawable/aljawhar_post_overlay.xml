@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the Aljawhar post template (design grid 1024x1280). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="256.0dp" android:height="320.0dp"
+    android:viewportWidth="1024" android:viewportHeight="1280">
+<group android:name="tab_top_left"><path android:pathData="M37,348 L37,306 Q37,272 71,272 L236,272 L219,289 L82,289 Q70,290 65,300 L40,348 Z" android:strokeColor="#FFFFFFFF" android:strokeWidth="5" android:strokeLineJoin="round"/><path android:pathData="M37,348 L37,306 Q37,272 71,272 L236,272 L219,289 L82,289 Q70,290 65,300 L40,348 Z" android:fillColor="#FFFB9E07"/></group><group android:name="tab_bottom_right"><group android:translateX="1021" android:translateY="1099" android:scaleX="-1" android:scaleY="-1"><path android:pathData="M37,348 L37,306 Q37,272 71,272 L236,272 L219,289 L82,289 Q70,290 65,300 L40,348 Z" android:strokeColor="#FFFFFFFF" android:strokeWidth="5" android:strokeLineJoin="round"/><path android:pathData="M37,348 L37,306 Q37,272 71,272 L236,272 L219,289 L82,289 Q70,290 65,300 L40,348 Z" android:fillColor="#FFFB9E07"/></group></group>
+</vector>

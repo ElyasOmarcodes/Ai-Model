@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Children of AljawharPostView. Positions are set in AljawharPostView.onLayout
+     from the 1024x1280 design grid, so the layout stays exact at every size. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.FrameLayout">
+
+    <!-- Artwork under the photo: background, map, logo, frame, footer, links -->
+    <ImageView
+        android:id="@+id/aljawhar_base"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/aljawhar_post_base" />
+
+    <!-- The news photo (fills the frame window, cropped to fit) -->
+    <ImageView
+        android:id="@+id/aljawhar_photo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/aljawhar_photo_description"
+        android:scaleType="centerCrop" />
+
+    <!-- Orange corner tabs drawn above the photo -->
+    <ImageView
+        android:id="@+id/aljawhar_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/aljawhar_post_overlay" />
+
+    <!-- Headline -->
+    <TextView
+        android:id="@+id/aljawhar_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="@font/almarai_extrabold"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="2"
+        android:textColor="@color/aljawhar_navy"
+        android:textDirection="rtl"
+        android:breakStrategy="balanced"
+        tools:text="تصعيـــــد جديـــــد فـــــي غـــــزة\nوالمفاوضات تواجه مأزقا جديداً" />
+</merge>

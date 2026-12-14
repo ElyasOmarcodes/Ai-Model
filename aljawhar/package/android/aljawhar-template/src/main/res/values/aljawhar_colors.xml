@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="aljawhar_blue">#0453B0</color>
+    <color name="aljawhar_navy">#0A3F86</color>
+    <color name="aljawhar_orange">#FB9E07</color>
+    <color name="aljawhar_frame_blue">#1359B0</color>
+    <color name="aljawhar_map_blue">#A6C2E2</color>
+    <color name="aljawhar_background">#F7F9FE</color>
+</resources>
