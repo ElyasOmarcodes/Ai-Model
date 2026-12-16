@@ -63,7 +63,8 @@ PDF=output/nredali-tsali-cover-print.pdf node work/render_cover.js output/nredal
 - **شا:** د نقل نښه، عنوان، د آل عمران ۱۶۹ آیت، لنډه پېژندنه، کم رنګه انځور، او سور بکس (لوګو، خپرندویه ټولنه، دوه QR).
 
 ### فایلونه
-- `nredali-tsali-v2.psd` (7 لایې + guides)، `.xcf`
+- `nredali-tsali-v2.psd`: **بشپړ د سمون وړ** (۴۲ لایې په ۵ ګروپونو کې): ۱۵ Text layers (قمره، شهرزاد)، ۱۵ Vector shape layers (عنوان، پټۍ، بکسونه، دایرې، Gradient fills)، Layer masks، Drop shadow effect، Blend modes، Photoshop guides، 300 ppi
+- `nredali-tsali-v2-editable-psd+fonts.zip`: همدا PSD + فونټونه + `لارښود-README.txt`
 - `nredali-tsali-v2-print.pdf`، `.png`، `.jpg` (300 dpi)
 - `nredali-tsali-v2-guides.png`
 - `-front-A5.jpg`، `-back-A5.jpg`، `-spine.png`، `-mockup.jpg`
@@ -77,3 +78,11 @@ PDF=output/nredali-tsali-cover-print.pdf node work/render_cover.js output/nredal
 python3 work/build_cover_v2.py
 COVER=cover-v2.html PDF=output/v2/nredali-tsali-v2-print.pdf node work/render_cover.js output/v2/nredali-tsali-v2.png 300
 ```
+
+### د سمون وړ PSD بیا جوړول
+```
+cd work/psd && npm install && cd ../..
+bash work/psd/make_psd_v2.sh
+```
+`render_elements.js` هر عنصر بېل رنډر او اندازه کوي؛ `build_psd_v2.js` (ag-psd) له هغو څخه Text، Shape، Mask او Effect لایې جوړوي.
+عنوان Vector shape دی، ځکه ثمانیه فونټ ړ، ې، څ نه لري.

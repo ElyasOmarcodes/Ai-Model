@@ -61,7 +61,7 @@ html,body{{width:{W}mm;height:{H}mm;overflow:hidden;background:transparent}}
 
 <!-- LAYER art: paper, pattern, band, hero -->
 <div class="L" id="art">
-  <div class="abs" style="inset:0;background:{C['paper']}"></div>
+  <div class="abs" id="bg-paper" style="inset:0;background:{C['paper']}"></div>
   <svg class="abs" style="left:0;top:0;width:{W}mm;height:{H}mm" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">
     <defs>{girih()}
       <radialGradient id="f1" cx="0" cy="0" r="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
@@ -70,77 +70,78 @@ html,body{{width:{W}mm;height:{H}mm;overflow:hidden;background:transparent}}
       <linearGradient id="band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{C['deep']}"/><stop offset=".6" stop-color="{C['main']}"/><stop offset="1" stop-color="{C['main2']}"/></linearGradient>
     </defs>
     <!-- faint patterns: front top-left, back top-right -->
-    <rect x="0" y="0" width="{FX1}" height="{H}" fill="url(#gz)" opacity=".55" mask="url(#mF)"/>
+    <rect id="bg-pat-front" x="0" y="0" width="{FX1}" height="{H}" fill="url(#gz)" opacity=".55" mask="url(#mF)"/>
     <mask id="mF"><rect x="0" y="0" width="{FX1}" height="{H}" fill="url(#gF)"/></mask>
     <radialGradient id="gF" gradientUnits="userSpaceOnUse" cx="{FX0}" cy="{B}" r="120"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
-    <rect x="{BX0}" y="0" width="{BX1 + B - BX0}" height="{H}" fill="url(#gz)" opacity=".5" mask="url(#mB)"/>
+    <rect id="bg-pat-back" x="{BX0}" y="0" width="{BX1 + B - BX0}" height="{H}" fill="url(#gz)" opacity=".5" mask="url(#mB)"/>
     <mask id="mB"><rect x="{BX0}" y="0" width="{BX1 + B - BX0}" height="{H}" fill="url(#gB)"/></mask>
     <radialGradient id="gB" gradientUnits="userSpaceOnUse" cx="{BX1 + B}" cy="{B}" r="95"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
     <!-- vertical band (front) -->
-    <rect x="{band_x0}" y="0" width="{band_w}" height="{band_h}" fill="url(#band)"/>
-    <rect x="{band_x0}" y="0" width="{band_w}" height="{band_h}" fill="url(#gz)" opacity=".35" style="mix-blend-mode:screen"/>
+    <rect id="f-band" x="{band_x0}" y="0" width="{band_w}" height="{band_h}" fill="url(#band)"/>
+    <rect id="f-band-pat" x="{band_x0}" y="0" width="{band_w}" height="{band_h}" fill="url(#gz)" opacity=".35" style="mix-blend-mode:screen"/>
     <!-- thin gold rule under band -->
-    <rect x="{band_x0}" y="{band_h}" width="{band_w}" height=".8" fill="#D9B46A"/>
+    <rect id="f-rule" x="{band_x0}" y="{band_h}" width="{band_w}" height=".8" fill="#D9B46A"/>
     <!-- spine -->
-    <rect x="{SX0}" y="0" width="{SP}" height="{H}" fill="url(#band)"/>
+    <rect id="s-bg" x="{SX0}" y="0" width="{SP}" height="{H}" fill="url(#band)"/>
   </svg>
   <!-- hero cut-out, sitting on the band's lower edge and spilling onto the paper -->
-  <div class="abs" style="left:{band_x0 + band_w/2 - 52}mm;top:{band_h - 112}mm;width:104mm;height:118mm;
+  <div class="abs" id="f-hero" style="left:{band_x0 + band_w/2 - 52}mm;top:{band_h - 112}mm;width:104mm;height:118mm;
        background:url({hero}) center bottom/contain no-repeat;filter:drop-shadow(0 1.2mm 1.6mm rgba(60,10,10,.35))"></div>
 </div>
 
 <!-- LAYER shade: (kept for structure; subtle paper vignette) -->
-<div class="L" id="shade"><div class="abs" style="inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 60%,rgba(120,90,60,.10))"></div></div>
+<div class="L" id="shade"><div class="abs" id="bg-shade" style="inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 60%,rgba(120,90,60,.10))"></div></div>
 
 <!-- LAYER title -->
 <svg class="L" id="title" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">
-  <path transform="translate(0 {y1})" d="{t1}" fill="{C['ink']}"/>
-  <path transform="translate(0 {y2})" d="{t2}" fill="{C['main']}"/>
+  <path id="f-title-1" transform="translate(0 {y1})" d="{t1}" fill="{C['ink']}"/>
+  <path id="f-title-2" transform="translate(0 {y2})" d="{t2}" fill="{C['main']}"/>
 </svg>
 
 <!-- LAYER front texts -->
 <div class="L" id="front">
-  <div class="abs" style="left:{FX0}mm;width:{TW}mm;top:{y2 + 15}mm;text-align:center;font:500 4.6mm/1.5 Qomra;color:{C['ink']}">
+  <div class="abs" id="f-sub" style="left:{FX0}mm;width:{TW}mm;top:{y2 + 15}mm;text-align:center;font:500 4.6mm/1.5 Qomra;color:{C['ink']}">
     د لوګر ولایت د <b style="color:{C['main']};font-weight:900">سلو</b> شهیدو اتلانو ژوندلیکونه
   </div>
-  <div class="abs" style="left:{FX0}mm;width:{TW}mm;top:{y2 + 25.5}mm;text-align:center;font:500 3.7mm Qomra;color:{C['ink']}">
+  <div class="abs" id="f-author" style="left:{FX0}mm;width:{TW}mm;top:{y2 + 25.5}mm;text-align:center;font:500 3.7mm Qomra;color:{C['ink']}">
     <span style="color:{C['main']}">ټولوونکی:</span> <b style="font-weight:700">{S['author']}</b>
   </div>
   <!-- small corner tag -->
-  <div class="abs" style="left:{FX0 + SAFE + 3}mm;top:{B + SAFE + 4}mm;writing-mode:vertical-rl;font:500 2.9mm Qomra;color:{C['main']};letter-spacing:.3mm;opacity:.85">د ایمان، قربانۍ او وفا کیسې</div>
+  <div class="abs" style="left:{FX0 + SAFE + 3}mm;top:{B + SAFE + 4}mm;width:0;height:0">
+    <div id="f-tag" style="position:absolute;left:0;top:0;transform-origin:0 0;transform:rotate(90deg) translate(0,-100%);white-space:nowrap;font:500 2.9mm Qomra;color:{C['main']};letter-spacing:.3mm;opacity:.85">د ایمان، قربانۍ او وفا کیسې</div></div>
 </div>
 
 <!-- LAYER spine -->
 <div class="L" id="spine">
   <div class="abs" style="left:{SCX}mm;top:{H/2}mm;width:{TH - 2*SAFE - 6}mm;height:{SP}mm;transform:translate(-50%,-50%) rotate(90deg);
       display:flex;align-items:center;justify-content:space-between;direction:ltr;color:#fff">
-    <svg viewBox="0 0 {sw:.2f} 11" style="height:{SP*0.64}mm;flex:none" xmlns="http://www.w3.org/2000/svg"><path d="{sd}" fill="#fff"/></svg>
-    <div style="font:500 3.1mm Qomra;white-space:nowrap;color:#F3DCC0">د لوګر ولایت د سلو شهیدو اتلانو ژوندلیکونه</div>
-    <div style="font:500 2.9mm Qomra;white-space:nowrap">{S['author']}</div>
-    <div style="width:{SP*0.62}mm;height:{SP*0.62}mm;border-radius:50%;background:#fff;color:{C['main']};font:700 1.9mm Qomra;display:flex;align-items:center;justify-content:center;transform:rotate(-90deg)">لوګو</div>
+    <svg viewBox="0 0 {sw:.2f} 11" style="height:{SP*0.64}mm;flex:none" xmlns="http://www.w3.org/2000/svg"><path id="s-title" d="{sd}" fill="#fff"/></svg>
+    <div id="s-sub" style="font:500 3.1mm Qomra;white-space:nowrap;color:#F3DCC0">د لوګر ولایت د سلو شهیدو اتلانو ژوندلیکونه</div>
+    <div id="s-author" style="font:500 2.9mm Qomra;white-space:nowrap">{S['author']}</div>
+    <div id="s-logo" style="width:{SP*0.62}mm;height:{SP*0.62}mm;border-radius:50%;background:#fff;color:{C['main']};font:700 1.9mm Qomra;display:flex;align-items:center;justify-content:center;transform:rotate(-90deg)"><span id="s-logo-t">لوګو</span></div>
   </div>
 </div>
 
 <!-- LAYER back -->
 <div class="L" id="back">
-  <div class="abs" style="left:{BCX - 32}mm;top:{B + 118}mm;width:64mm;height:62mm;background:url({hero}) center bottom/contain no-repeat;opacity:.13;filter:grayscale(1) sepia(.6)"></div>
-  <svg class="abs" style="left:{BCX - 6}mm;top:{B + 16}mm;width:12mm" viewBox="0 0 40 24" xmlns="http://www.w3.org/2000/svg"><path fill="{C['main']}" d="M0 24V13C0 5 5 1 12 0l1.5 3C9 4.5 7 7.5 7 11h6v13zM22 24V13c0-8 5-12 12-13l1.5 3C31 4.5 29 7.5 29 11h6v13z"/></svg>
-  <svg class="abs" style="left:0;top:0;width:{W}mm;height:{H}mm" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg"><path transform="translate(0 {B + 38})" d="{bt}" fill="{C['ink']}"/></svg>
+  <div class="abs" id="b-wm" style="left:{BCX - 32}mm;top:{B + 118}mm;width:64mm;height:62mm;background:url({hero}) center bottom/contain no-repeat;opacity:.13;filter:grayscale(1) sepia(.6)"></div>
+  <svg class="abs" style="left:{BCX - 6}mm;top:{B + 16}mm;width:12mm" viewBox="0 0 40 24" xmlns="http://www.w3.org/2000/svg"><path id="b-quote" fill="{C['main']}" d="M0 24V13C0 5 5 1 12 0l1.5 3C9 4.5 7 7.5 7 11h6v13zM22 24V13c0-8 5-12 12-13l1.5 3C31 4.5 29 7.5 29 11h6v13z"/></svg>
+  <svg class="abs" style="left:0;top:0;width:{W}mm;height:{H}mm" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg"><path id="b-title" transform="translate(0 {B + 38})" d="{bt}" fill="{C['ink']}"/></svg>
   <div class="abs" style="left:{BX0 + SAFE + 9}mm;width:{TW - 2*SAFE - 18}mm;top:{B + 45}mm;text-align:center">
-    <div style="font:700 5.0mm/1.8 Ayah;color:{C['main']};direction:rtl">وَلَا تَحْسَبَنَّ الَّذِينَ قُتِلُوا فِي سَبِيلِ اللَّهِ أَمْوَاتًا ۚ<br>بَلْ أَحْيَاءٌ عِندَ رَبِّهِمْ يُرْزَقُونَ</div>
-    <div style="font:400 2.7mm Qomra;color:#8a7360;margin-top:.6mm">[آل عمران: ۱۶۹]</div>
-    <div style="height:.3mm;width:26mm;margin:5mm auto;background:linear-gradient(90deg,transparent,{C['line']},transparent)"></div>
-    <div style="font:400 3.65mm/1.95 Qomra;color:{C['ink']};text-align:justify;text-align-last:center;direction:rtl">{S['blurb']}</div>
+    <div id="b-ayah" style="font:700 5.0mm/1.8 Ayah;color:{C['main']};direction:rtl">وَلَا تَحْسَبَنَّ الَّذِينَ قُتِلُوا فِي سَبِيلِ اللَّهِ أَمْوَاتًا ۚ<br>بَلْ أَحْيَاءٌ عِندَ رَبِّهِمْ يُرْزَقُونَ</div>
+    <div id="b-ref" style="font:400 2.7mm Qomra;color:#8a7360;margin-top:.6mm">[آل عمران: ۱۶۹]</div>
+    <div id="b-div" style="height:.3mm;width:26mm;margin:5mm auto;background:linear-gradient(90deg,transparent,{C['line']},transparent)"></div>
+    <div id="b-blurb" style="font:400 3.65mm/1.95 Qomra;color:{C['ink']};text-align:justify;text-align-last:center;direction:rtl">{S['blurb']}</div>
   </div>
-  <div class="abs" style="left:{BX0 + SAFE + 9}mm;top:{B + TH - SAFE - 30}mm;width:{TW - 2*SAFE - 18}mm;height:21mm;border-radius:3.2mm;
+  <div class="abs" id="b-box" style="left:{BX0 + SAFE + 9}mm;top:{B + TH - SAFE - 30}mm;width:{TW - 2*SAFE - 18}mm;height:21mm;border-radius:3.2mm;
       background:linear-gradient(90deg,{C['main2']},{C['main']});display:flex;align-items:center;justify-content:space-between;padding:0 4mm;direction:rtl;color:#fff">
     <div style="display:flex;align-items:center;gap:3mm">
-      <div style="width:13mm;height:13mm;border-radius:50%;background:#fff;color:{C['main']};font:700 2.2mm Qomra;display:flex;align-items:center;justify-content:center">لوګو</div>
-      <div><div style="font:700 3.9mm Qomra">{S['publisher']}</div><div style="font:400 2.4mm/1.6 Qomra;opacity:.9">{S['publisher_line']}</div></div>
+      <div id="b-logo" style="width:13mm;height:13mm;border-radius:50%;background:#fff;color:{C['main']};font:700 2.2mm Qomra;display:flex;align-items:center;justify-content:center"><span id="b-logo-t">لوګو</span></div>
+      <div><div id="b-pub" style="font:700 3.9mm Qomra">{S['publisher']}</div><div id="b-publine" style="font:400 2.4mm/1.6 Qomra;opacity:.9">{S['publisher_line']}</div></div>
     </div>
     <div style="display:flex;gap:2mm">
-      <div style="width:14mm;height:14mm;background:#fff;border-radius:1mm;display:flex;align-items:center;justify-content:center;font:700 2.4mm sans-serif;color:{C['main']}">QR</div>
-      <div style="width:14mm;height:14mm;background:#fff;border-radius:1mm;display:flex;align-items:center;justify-content:center;font:700 2.4mm sans-serif;color:{C['main']}">QR</div>
+      <div id="b-qr1" style="width:14mm;height:14mm;background:#fff;border-radius:1mm;display:flex;align-items:center;justify-content:center;font:700 2.6mm Qomra;color:{C['main']}"><span id="b-qr1-t">QR</span></div>
+      <div id="b-qr2" style="width:14mm;height:14mm;background:#fff;border-radius:1mm;display:flex;align-items:center;justify-content:center;font:700 2.6mm Qomra;color:{C['main']}"><span id="b-qr2-t">QR</span></div>
     </div>
   </div>
 </div>
