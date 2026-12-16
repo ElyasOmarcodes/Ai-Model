@@ -1,0 +1,5 @@
+<html><body style="margin:0;width:1600px;font:14px monospace">
+<script>
+const rows=[["horizontal-color","#fff"],["horizontal-ondark","#013543"],["horizontal-nodesc-color","#F4F7F6"],["stacked-color","#fff"],["stacked-white","#009458"],["horizontal-navy","#fff"],["mark-color","#fff"],["appicon-light","#ddd"],["appicon-dark","#ddd"],["appicon-green","#ddd"]];
+for(const [n,bg] of rows){document.write(`<div style="background:${bg};padding:20px;display:inline-block;width:${n.startsWith('horiz')?1560:500}px;vertical-align:top"><img src="../logo/bunyancode-${n}.svg" style="max-height:${n.startsWith('horiz')?220:320}px;max-width:100%"><br>${n}</div>`)}
+</script></body></html>

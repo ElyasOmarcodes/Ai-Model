@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BunyanCode — Brand Guidelines v1.0</title>
+<style>
+@font-face{font-family:Sora;src:url(../fonts/Sora[wght].ttf);font-weight:100 900}
+@font-face{font-family:Manrope;src:url(../fonts/Manrope[wght].ttf);font-weight:200 800}
+@font-face{font-family:JBM;src:url(../fonts/JetBrainsMono[wght].ttf);font-weight:100 800}
+@font-face{font-family:Vazirmatn;src:url(../fonts/Vazirmatn[wght].ttf);font-weight:100 900}
+:root{--g:#009458;--n:#013543;--m:#0FE8B3;--t:#0A5B6B;--ink:#0B1F26;--paper:#F4F7F6;--slate:#5B6B70;--line:#D7E1DE}
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:1920px 1080px;margin:0}
+body{background:#888;font-family:Manrope,sans-serif;color:var(--ink)}
+.pg{width:1920px;height:1080px;position:relative;overflow:hidden;background:#fff;page-break-after:always;margin:0 auto}
+.pad{position:absolute;inset:110px 130px 100px 130px}
+.hdr{position:absolute;top:48px;left:130px;right:130px;display:flex;justify-content:space-between;font:500 18px JBM;letter-spacing:.18em;text-transform:uppercase;color:var(--slate)}
+.hdr b{color:var(--g);font-weight:700}
+.ftr{position:absolute;bottom:40px;left:130px;right:130px;display:flex;justify-content:space-between;align-items:center;font:500 16px JBM;color:var(--slate);letter-spacing:.1em}
+.ftr img{height:34px}
+.dark{background:var(--n);color:#fff}.dark .hdr,.dark .ftr{color:#8FB3B8}
+h1{font:700 120px/1 Sora;letter-spacing:-.04em}
+h2{font:700 76px/1.02 Sora;letter-spacing:-.035em;margin-bottom:28px}
+h3{font:700 30px Sora;letter-spacing:-.02em;margin-bottom:12px}
+.eyebrow{font:600 20px JBM;letter-spacing:.24em;text-transform:uppercase;color:var(--g);margin-bottom:22px}
+.dark .eyebrow{color:var(--m)}
+p{font-size:25px;line-height:1.55;color:#33474D}.dark p{color:#C7DADC}
+.lead{font-size:31px;line-height:1.5;max-width:1100px}
+.grid{display:grid;gap:36px}
+.chip{clip-path:polygon(24px 0,calc(100% - 24px) 0,100% 24px,100% calc(100% - 24px),calc(100% - 24px) 100%,24px 100%,0 calc(100% - 24px),0 24px)}
+.mono{font-family:JBM}.ar{font-family:Vazirmatn;direction:rtl}
+.code{color:var(--g)}
+.tag{display:inline-block;font:600 17px JBM;letter-spacing:.12em;padding:8px 14px;background:var(--paper);color:var(--n);text-transform:uppercase}
+</style>
+</head>
+<body>
+
+<!-- 01 COVER -->
+<section class="pg dark" style="background:url(../patterns/wall-navy.svg) center/cover">
+  <div style="position:absolute;inset:0;background:linear-gradient(90deg,#013543 0%,#013543ee 45%,#01354300 100%)"></div>
+  <div class="pad" style="display:flex;flex-direction:column;justify-content:center">
+    <img src="../../logo/bunyancode-horizontal-ondark.svg" style="width:820px;margin-left:-40px">
+    <div style="height:70px"></div>
+    <div class="eyebrow">Brand Identity Guidelines · v1.0</div>
+    <h1 style="font-size:104px">Engineering<br><span style="color:var(--m)">solid</span> software.</h1>
+  </div>
+  <div class="ftr"><span>BUNYANCODE TECHNOLOGIES</span><span>2026</span></div>
+</section>
+
+<!-- 02 CONTENTS -->
+<section class="pg">
+  <div class="hdr"><span><b>00</b> Contents</span><span>BunyanCode Brand Guidelines</span></div>
+  <div class="pad" style="display:grid;grid-template-columns:640px 1fr;gap:100px;align-items:center">
+    <div><div class="eyebrow">Contents</div><h2>What's inside<br>this guide</h2><p>Everything needed to present BunyanCode consistently — from the story behind the name to the logo, colour, type and real-world applications.</p></div>
+    <div class="mono" style="columns:2;column-gap:80px;font-size:27px;line-height:2.15">
+      <div><b class="code">01</b>&nbsp; Brand story</div><div><b class="code">02</b>&nbsp; Mission &amp; values</div><div><b class="code">03</b>&nbsp; Voice &amp; tagline</div>
+      <div><b class="code">04</b>&nbsp; The mark</div><div><b class="code">05</b>&nbsp; Logo versions</div><div><b class="code">06</b>&nbsp; Clear space &amp; size</div>
+      <div><b class="code">07</b>&nbsp; Colour palette</div><div><b class="code">08</b>&nbsp; Colour usage</div><div><b class="code">09</b>&nbsp; Typography</div>
+      <div><b class="code">10</b>&nbsp; Graphic language</div><div><b class="code">11</b>&nbsp; Logo misuse</div><div><b class="code">12</b>&nbsp; Stationery</div>
+      <div><b class="code">13</b>&nbsp; Social media</div><div><b class="code">14</b>&nbsp; Digital &amp; product</div>
+    </div>
+  </div>
+  <div class="ftr"><img src="../../logo/bunyancode-horizontal-nodesc-color.svg"><span>02</span></div>
+</section>
+
+<!-- 03 STORY -->
+<section class="pg">
+  <div class="hdr"><span><b>01</b> Brand story</span><span>BunyanCode Brand Guidelines</span></div>
+  <div class="pad" style="display:grid;grid-template-columns:1fr 720px;gap:110px;align-items:center">
+    <div>
+      <div class="eyebrow">The name</div>
+      <h2>Bunyan <span style="color:var(--slate);font-weight:400">/ bun·yān /</span></h2>
+      <p class="lead">From the Arabic <b>بُنْيَان</b> — <i>a structure, a building, a foundation</i>. It describes something assembled piece by piece until it stands as one solid whole.</p>
+      <p class="lead" style="margin-top:26px">That is how we build software: carefully engineered parts, tightly joined, made to last. <b style="color:var(--g)">Bunyan</b> is the structure, <b style="color:var(--g)">Code</b> is the material.</p>
+    </div>
+    <div class="chip" style="background:var(--n);color:#fff;padding:70px 64px;height:640px;display:flex;flex-direction:column;justify-content:center">
+      <div class="ar" style="font-size:64px;font-weight:700;line-height:1.5;color:var(--m);white-space:nowrap">كَأَنَّهُم بُنْيَانٌ مَّرْصُوصٌ</div>
+      <p style="font-size:26px;margin-top:18px;color:#C7DADC">“…as if they were a solid structure, firmly joined.”</p>
+      <p class="mono" style="font-size:18px;margin-top:10px;color:#8FB3B8;letter-spacing:.1em">AS-SAFF 61:4</p>
+      <div style="height:2px;background:#ffffff22;margin:40px 0"></div>
+      <div class="ar" style="font-size:40px;font-weight:600;line-height:1.6">کلک بنسټ، هوښیار کوډ</div>
+      <p style="font-size:22px;color:#8FB3B8">Pashto tagline — “Solid foundation, smart code.”</p>
+    </div>
+  </div>
+  <div class="ftr"><img src="../../logo/bunyancode-horizontal-nodesc-color.svg"><span>03</span></div>
+</section>
+
+<!-- 04 MISSION / VALUES -->
+<section class="pg" style="background:var(--paper)">
+  <div class="hdr"><span><b>02</b> Mission &amp; values</span><span>BunyanCode Brand Guidelines</span></div>
+  <div class="pad">
+    <div class="eyebrow">Mission</div>
+    <h2 style="max-width:1450px">We engineer reliable, scalable software that businesses can build their future on.</h2>
+    <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:70px">
+      <div class="chip" style="background:#fff;padding:44px 38px;height:420px"><div class="mono code" style="font-size:22px;font-weight:700">01 /</div><h3 style="margin-top:70px;font-size:40px">Solid</h3><p>Architecture first. We build systems that stay standing under real-world load.</p></div>
+      <div class="chip" style="background:#fff;padding:44px 38px;height:420px"><div class="mono code" style="font-size:22px;font-weight:700">02 /</div><h3 style="margin-top:70px;font-size:40px">Precise</h3><p>Clean code, clear interfaces, measured results. Every line has a reason.</p></div>
+      <div class="chip" style="background:#fff;padding:44px 38px;height:420px"><div class="mono code" style="font-size:22px;font-weight:700">03 /</div><h3 style="margin-top:70px;font-size:40px">Transparent</h3><p>Open communication, honest estimates and documentation you can read.</p></div>
+      <div class="chip" style="background:var(--n);padding:44px 38px;height:420px"><div class="mono" style="font-size:22px;font-weight:700;color:var(--m)">04 /</div><h3 style="margin-top:70px;font-size:40px;color:#fff">Forward</h3><p style="color:#C7DADC">Modern stacks, AI-ready products and teams that keep learning.</p></div>
+    </div>
+  </div>
+  <div class="ftr"><img src="../../logo/bunyancode-horizontal-nodesc-color.svg"><span>04</span></div>
+</section>
+
+<!-- 05 VOICE / TAGLINE -->
+<section class="pg dark">
+  <div class="hdr"><span><b style="color:var(--m)">03</b> Voice &amp; tagline</span><span>BunyanCode Brand Guidelines</span></div>
+  <div class="pad" style="display:grid;grid-template-columns:1.25fr 1fr;gap:110px">
+    <div style="display:flex;flex-direction:column;justify-content:center">
+      <div class="eyebrow">Primary tagline</div>
+      <h1 style="font-size:112px">Engineering<br><span style="color:var(--m)">solid</span> software.</h1>
+      <div style="margin-top:60px" class="mono"><span style="color:#8FB3B8;font-size:22px;letter-spacing:.14em">ALTERNATES</span>
+        <div style="font-size:32px;line-height:1.9;margin-top:10px">Built on solid code.<br>Code that stands.<br><span class="ar" style="font-size:34px">كودٌ متين، بنيانٌ مرصوص</span></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:34px">
+      <div class="eyebrow">How we sound</div>
+      <div><h3>Confident, not loud</h3><p>State what we deliver plainly. Let results carry the weight.</p></div>
+      <div><h3>Technical, but clear</h3><p>Use precise terms, then explain them. Short sentences.</p></div>
+      <div><h3>Human &amp; honest</h3><p>Talk like an engineer who cares — warm, direct, no hype.</p></div>
+      <div class="mono" style="font-size:22px;color:var(--m);margin-top:10px">✓ “We'll ship v1 in six weeks.”<br><span style="color:#E58B8B">✗ “Revolutionary disruptive synergy!”</span></div>
+    </div>
+  </div>
+  <div class="ftr"><img src="../../logo/bunyancode-horizontal-nodesc-ondark.svg"><span>05</span></div>
+</section>
+
+<!-- 06 THE MARK -->
+<section class="pg">
+  <div class="hdr"><span><b>04</b> The mark</span><span>BunyanCode Brand Guidelines</span></div>
+  <div class="pad" style="display:grid;grid-template-columns:760px 1fr;gap:120px;align-items:center">
+    <div style="position:relative;height:820px;background:var(--paper);display:flex;align-items:center;justify-content:center" class="chip">
+      <img src="../../logo/bunyancode-mark-color.svg" style="height:640px">
+      <div class="mono" style="position:absolute;left:40px;top:430px;font-size:17px;color:var(--n)">← FOUNDATION</div>
+      <div class="mono" style="position:absolute;right:30px;top:110px;font-size:17px;color:var(--g)">STRUCTURE ↓</div>
+      <div class="mono" style="position:absolute;right:40px;bottom:46px;font-size:17px;color:#08a882">↑ GROWTH</div>
+    </div>
+    <div>
+      <div class="eyebrow">Concept</div>
+      <h2>A solid block, built around code.</h2>
+      <p class="lead">The mark is a letter <b>B</b> drawn as a three-dimensional block — a <i>bunyan</i>. Its inner window opens on the <span class="mono code">&lt;/&gt;</span> symbol: code sits at the heart of everything we construct.</p>
+      <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:26px;margin-top:50px">
+        <div><div style="height:12px;background:var(--n)"></div><h3 style="margin-top:20px">Navy face</h3><p style="font-size:21px">Foundation — stability, trust, depth.</p></div>
+        <div><div style="height:12px;background:var(--g)"></div><h3 style="margin-top:20px">Green face</h3><p style="font-size:21px">Structure — engineering, reliability.</p></div>
+        <div><div style="height:12px;background:var(--m)"></div><h3 style="margin-top:20px">Mint face</h3><p style="font-size:21px">Growth — energy, new technology.</p></div>
+      </div>
+      <p style="margin-top:36px;font-size:21px">The hidden <b>E</b>/arrow shape inside the window points forward: progress. The 45° chamfered corners become the brand's core graphic device.</p>
+    </div>
+  </div>
+  <div class="ftr"><img src="../../logo/bunyancode-horizontal-nodesc-color.svg"><span>06</span></div>
+</section>
+
+<!-- 07 LOGO VERSIONS -->
+<section class="pg">
+  <div class="hdr"><span><b>05</b> Logo versions</span><span>BunyanCode Brand Guidelines</span></div>
+  <div class="pad" style="display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:1fr 1fr;gap:30px">
+    <div style="background:var(--paper);display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative"><img src="../../logo/bunyancode-horizontal-color.svg" style="width:780px"><span class="tag" style="position:absolute;left:24px;top:24px">Primary · horizontal</span></div>
+    <div style="background:var(--paper);display:flex;justify-content:center;align-items:center;position:relative;grid-row:span 2"><img src="../../logo/bunyancode-stacked-color.svg" style="width:440px"><span class="tag" style="position:absolute;left:24px;top:24px">Stacked</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px">
+      <div style="background:var(--n);display:flex;justify-content:center;align-items:center;position:relative"><img src="../../logo/bunyancode-mark-ondark.svg" style="height:240px"><span class="tag" style="position:absolute;left:24px;top:24px">Mark / BC</span></div>
+      <div style="background:var(--paper);display:flex;justify-content:center;align-items:center;position:relative"><img src="../../logo/bunyancode-horizontal-nodesc-color.svg" style="width:380px"><span class="tag" style="position:absolute;left:24px;top:24px">Compact</span></div>
+    </div>
+  </div>
+  <div class="ftr"><span style="max-width:1300px">Use the primary horizontal logo wherever possible. Stacked for square formats; the mark alone for icons, avatars and small sizes.</span><span>07</span></div>
+</section>
+
+<!-- 08 CLEAR SPACE -->
+<section class="pg">
+  <div class="hdr"><span><b>06</b> Clear space &amp; minimum size</span><span>BunyanCode Brand Guidelines</span></div>
+  <div class="pad" style="display:grid;grid-template-columns:1.4fr 1fr;gap:100px;align-items:center">
+    <div style="position:relative;height:560px;background:repeating-linear-gradient(45deg,#E8F6F0 0 12px,#fff 12px 24px);display:flex;align-items:center;justify-content:center">
+      <div style="position:relative;outline:2px dashed var(--g);padding:0">
+        <img src="../../logo/bunyancode-horizontal-color.svg" style="width:860px;display:block">
+      </div>
+      <div class="mono" style="position:absolute;top:22px;left:50%;transform:translateX(-50%);font-size:22px;color:var(--g);font-weight:700">x</div>
+      <div class="mono" style="position:absolute;left:22px;top:50%;font-size:22px;color:var(--g);font-weight:700">x</div>
+    </div>
+    <div>
+      <div class="eyebrow">Clear space</div>
+      <h3 style="font-size:38px">x = width of the navy face</h3>
+      <p>Keep a margin of at least <b>x</b> on every side of the logo — the width of the mark's navy (left) face. The supplied files already include this space.</p>
+      <div class="eyebrow" style="margin-top:56px">Minimum size</div>
+      <div style="display:flex;gap:50px;align-items:flex-end">
+        <div><img src="../../logo/bunyancode-horizontal-color.svg" style="width:180px"><p class="mono" style="font-size:18px">Horizontal<br>140 px · 30 mm</p></div>
+        <div><img src="../../logo/bunyancode-stacked-color.svg" style="width:90px"><p class="mono" style="font-size:18px">Stacked<br>80 px · 20 mm</p></div>
+        <div><img src="../../logo/bunyancode-mark-color.svg" style="width:34px"><p class="mono" style="font-size:18px">Mark<br>16 px · 6 mm</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><img src="../../logo/bunyancode-horizontal-nodesc-color.svg"><span>08</span></div>
+</section>
+
+<!-- 09 COLOUR -->
+<section class="pg">
+  <div class="hdr"><span><b>07</b> Colour palette</span><span>BunyanCode Brand Guidelines</span></div>
+  <div class="pad">
+    <div class="eyebrow">Core colours</div>
+    <div class="grid" style="grid-template-columns:1.2fr 1fr 1fr;height:480px;gap:28px">
+      <div style="background:var(--g);color:#fff;padding:40px;display:flex;flex-direction:column;justify-content:flex-end"><h3 style="font-size:44px">Bunyan Green</h3><div class="mono" style="font-size:21px;line-height:1.7">HEX #009458<br>RGB 0 148 88<br>CMYK 90 10 85 5<br>PANTONE ≈ 7726 C</div></div>
+      <div style="background:var(--n);color:#fff;padding:40px;display:flex;flex-direction:column;justify-content:flex-end"><h3 style="font-size:44px">Deep Navy</h3><div class="mono" style="font-size:21px;line-height:1.7">HEX #013543<br>RGB 1 53 67<br>CMYK 95 55 45 55<br>PANTONE ≈ 547 C</div></div>
+      <div style="background:var(--m);color:var(--n);padding:40px;display:flex;flex-direction:column;justify-content:flex-end"><h3 style="font-size:44px">Code Mint</h3><div class="mono" style="font-size:21px;line-height:1.7">HEX #0FE8B3<br>RGB 15 232 179<br>CMYK 60 0 45 0<br>PANTONE ≈ 3385 C</div></div>
+    </div>
+    <div class="eyebrow" style="margin-top:50px">Supporting colours</div>
+    <div class="grid" style="grid-template-columns:repeat(5,1fr);gap:28px;height:190px">
+      <div style="background:#0A5B6B;color:#fff;padding:24px;display:flex;flex-direction:column;justify-content:flex-end"><b>Deep Teal</b><span class="mono" style="font-size:18px">#0A5B6B</span></div>
+      <div style="background:#0B1F26;color:#fff;padding:24px;display:flex;flex-direction:column;justify-content:flex-end"><b>Ink</b><span class="mono" style="font-size:18px">#0B1F26</span></div>
+      <div style="background:#5B6B70;color:#fff;padding:24px;display:flex;flex-direction:column;justify-content:flex-end"><b>Slate</b><span class="mono" style="font-size:18px">#5B6B70</span></div>
+      <div style="background:#D7E1DE;padding:24px;display:flex;flex-direction:column;justify-content:flex-end"><b>Mist</b><span class="mono" style="font-size:18px">#D7E1DE</span></div>
+      <div style="background:#F4F7F6;padding:24px;display:flex;flex-direction:column;justify-content:flex-end;outline:1px solid #e3e9e7"><b>Paper</b><span class="mono" style="font-size:18px">#F4F7F6</span></div>
+    </div>
+  </div>
+  <div class="ftr"><img src="../../logo/bunyancode-horizontal-nodesc-color.svg"><span>09</span></div>
+</section>
+
+<!-- 10 COLOUR USAGE -->
+<section class="pg">
+  <div class="hdr"><span><b>08</b> Colour usage</span><span>BunyanCode Brand Guidelines</span></div>
+  <div class="pad" style="display:grid;grid-template-columns:1fr 1.5fr;gap:100px;align-items:center">
+    <div>
+      <div class="eyebrow">Proportion</div>
+      <h2>Mostly calm,<br>sparks of mint.</h2>
+      <p>White and Paper give room to breathe; Navy carries authority; Green is the brand signal; Mint is reserved for highlights, data and calls to action.</p>
+      <div style="display:flex;height:70px;margin-top:44px">
+        <div style="flex:45;background:#F4F7F6;outline:1px solid #e3e9e7"></div><div style="flex:30;background:var(--n)"></div><div style="flex:18;background:var(--g)"></div><div style="flex:7;background:var(--m)"></div>
+      </div>
+      <div class="mono" style="display:flex;font-size:17px;margin-top:10px;color:var(--slate)"><span style="flex:45">45% LIGHT</span><span style="flex:30">30% NAVY</span><span style="flex:18">18%</span><span style="flex:7">7%</span></div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:26px">
+      <div style="background:#fff;outline:1px solid var(--line);height:300px;display:flex;align-items:center;justify-content:center"><img src="../../logo/bunyancode-horizontal-color.svg" style="width:400px"></div>
+      <div style="background:var(--n);height:300px;display:flex;align-items:center;justify-content:center"><img src="../../logo/bunyancode-horizontal-ondark.svg" style="width:400px"></div>
+      <div style="background:var(--g);height:300px;display:flex;align-items:center;justify-content:center"><img src="../../logo/bunyancode-horizontal-white.svg" style="width:400px"></div>
+      <div style="background:url(../patterns/wall-navy.svg) center/cover;height:300px;display:flex;align-items:center;justify-content:center"><img src="../../logo/bunyancode-horizontal-ondark.svg" style="width:400px"></div>
+    </div>
+  </div>
+  <div class="ftr"><img src="../../logo/bunyancode-horizontal-nodesc-color.svg"><span>10</span></div>
+</section>
+
+<!-- 11 TYPOGRAPHY -->
+<section class="pg">
+  <div class="hdr"><span><b>09</b> Typography</span><span>BunyanCode Brand Guidelines</span></div>
+  <div class="pad" style="display:grid;grid-template-columns:1fr 1fr;gap:70px 110px">
+    <div>
+      <div class="eyebrow">Display · Sora</div>
+      <div style="font:700 150px/1 Sora;letter-spacing:-.04em;color:var(--n)">Aa <span style="color:var(--g)">Bb</span></div>
+      <p style="margin-top:16px">Headlines, logo wordmark, big numbers. Bold 700, tight tracking (−3%).</p>
+      <div style="font:600 30px Sora;margin-top:16px;color:var(--n)">ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789</div>
+    </div>
+    <div>
+      <div class="eyebrow">Text · Manrope</div>
+      <div style="font:500 150px/1 Manrope;letter-spacing:-.03em;color:var(--n)">Aa Bb</div>
+      <p style="margin-top:16px">Body copy, UI and documents. Regular 400–500 for text, SemiBold 600 for emphasis.</p>
+      <div style="font:400 26px/1.5 Manrope;margin-top:12px;color:#33474D">We design, build and scale software products — web, mobile, cloud and AI.</div>
+    </div>
+    <div>
+      <div class="eyebrow">Code &amp; labels · JetBrains Mono</div>
+      <div style="font:500 30px/1.6 JBM;background:var(--n);color:#C7DADC;padding:28px 34px" class="chip"><span style="color:var(--m)">const</span> bunyan = <span style="color:var(--m)">build</span>(<span style="color:#9FE3C8">"solid"</span>);<br><span style="color:#6E9197">// labels, metadata, eyebrows</span></div>
+    </div>
+    <div>
+      <div class="eyebrow">Pashto · Dari · Arabic · Vazirmatn</div>
+      <div class="ar" style="font-size:72px;font-weight:700;color:var(--n);line-height:1.4">بنیان کوډ ټکنالوجیز</div>
+      <div class="ar" style="font-size:30px;line-height:1.6;color:#33474D">موږ د باور وړ او پیاوړي سافټویر جوړوو.</div>
+    </div>
+  </div>
+  <div class="ftr"><span>All typefaces are free under the SIL Open Font License — included in /brand/fonts</span><span>11</span></div>
+</section>
+
+<!-- 12 GRAPHIC LANGUAGE -->
+<section class="pg">
+  <div class="hdr"><span><b>10</b> Graphic language</span><span>BunyanCode Brand Guidelines</span></div>
+  <div class="pad" style="display:grid;grid-template-columns:1fr 1.5fr;gap:90px">
+    <div style="display:flex;flex-direction:column;justify-content:center">
+      <div class="eyebrow">Brand devices</div>
+      <h2>Chamfers, blocks<br>&amp; brackets.</h2>
+      <p><b>45° chamfer</b> — every card, button and photo frame takes the mark's cut corner.</p>
+      <p style="margin-top:14px"><b>Bunyan wall</b> — a pattern of tightly-joined bricks (<span class="ar">بنيان مرصوص</span>) for backgrounds.</p>
+      <p style="margin-top:14px"><b>Code accents</b> — <span class="mono code">&lt;/&gt;</span>, <span class="mono code">//</span> and mono labels mark technical content.</p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:26px">
+      <div style="background:url(../patterns/wall-navy.svg) center/cover"></div>
+      <div style="background:url(../patterns/wall-light.svg) center/cover"></div>
+      <div style="background:var(--paper);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:24px">
+        <div class="chip" style="background:var(--g);color:#fff;font:700 26px Sora;padding:22px 46px">Start a project →</div>
+        <div class="chip" style="background:var(--n);color:var(--m);font:600 22px JBM;padding:18px 36px">&lt;/&gt; view on GitHub</div>
+      </div>
+      <div style="background:url(../patterns/wall-green.svg) center/cover"></div>
+    </div>
+  </div>
+  <div class="ftr"><img src="../../logo/bunyancode-horizontal-nodesc-color.svg"><span>12</span></div>
+</section>
+
+<!-- 13 MISUSE -->
+<section class="pg">
+  <div class="hdr"><span><b>11</b> Logo misuse</span><span>BunyanCode Brand Guidelines</span></div>
+  <div class="pad">
+    <div class="eyebrow">Don't</div>
+    <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:28px">
+      <div><div style="background:var(--paper);height:300px;display:flex;align-items:center;justify-content:center"><img src="../../logo/bunyancode-horizontal-color.svg" style="width:340px;transform:scaleX(1.5) scaleY(.8)"></div><p style="font-size:21px;margin-top:12px">✗ Stretch or squash</p></div>
+      <div><div style="background:var(--paper);height:300px;display:flex;align-items:center;justify-content:center"><img src="../../logo/bunyancode-horizontal-color.svg" style="width:340px;transform:rotate(-14deg)"></div><p style="font-size:21px;margin-top:12px">✗ Rotate</p></div>
+      <div><div style="background:var(--paper);height:300px;display:flex;align-items:center;justify-content:center"><img src="../../logo/bunyancode-horizontal-color.svg" style="width:340px;filter:hue-rotate(160deg)"></div><p style="font-size:21px;margin-top:12px">✗ Change the colours</p></div>
+      <div><div style="background:#7CC2A6;height:300px;display:flex;align-items:center;justify-content:center"><img src="../../logo/bunyancode-horizontal-color.svg" style="width:340px"></div><p style="font-size:21px;margin-top:12px">✗ Low-contrast backgrounds</p></div>
+      <div><div style="background:var(--paper);height:300px;display:flex;align-items:center;justify-content:center"><img src="../../logo/bunyancode-horizontal-color.svg" style="width:340px;filter:drop-shadow(10px 12px 6px #0008)"></div><p style="font-size:21px;margin-top:12px">✗ Add shadows or effects</p></div>
+      <div><div style="background:var(--paper);height:300px;display:flex;align-items:center;justify-content:center;gap:16px"><img src="../../logo/bunyancode-mark-color.svg" style="height:110px"><span style="font:italic 400 54px Georgia;color:var(--n)">BunyanCode</span></div><p style="font-size:21px;margin-top:12px">✗ Retype the wordmark</p></div>
+      <div><div style="background:url(../patterns/wall-light.svg) center/cover;height:300px;display:flex;align-items:center;justify-content:center"><img src="../../logo/bunyancode-horizontal-color.svg" style="width:340px;opacity:.45"></div><p style="font-size:21px;margin-top:12px">✗ Reduce opacity</p></div>
+      <div><div style="background:var(--paper);height:300px;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="../../logo/bunyancode-horizontal-color.svg" style="width:340px;outline:6px solid var(--g);outline-offset:-30px;border-radius:30px"></div><p style="font-size:21px;margin-top:12px">✗ Add frames or outlines</p></div>
+    </div>
+  </div>
+  <div class="ftr"><img src="../../logo/bunyancode-horizontal-nodesc-color.svg"><span>13</span></div>
+</section>
+
+<!-- 14 STATIONERY -->
+<section class="pg" style="background:#DCE4E1">
+  <div class="hdr"><span><b>12</b> Stationery</span><span>BunyanCode Brand Guidelines</span></div>
+  <div class="pad" style="display:grid;grid-template-columns:560px 1fr;gap:80px;align-items:center">
+    <div style="display:flex;flex-direction:column;gap:46px">
+      <!-- business card front / back, 85x55mm ratio -->
+      <div style="width:560px;height:362px;background:var(--n);box-shadow:0 30px 60px #0003;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
+        <div style="position:absolute;inset:0;background:url(../patterns/wall-navy.svg) 0 0/1200px;opacity:.55"></div>
+        <img src="../../logo/bunyancode-stacked-ondark.svg" style="width:260px;position:relative">
+      </div>
+      <div style="width:560px;height:362px;background:#fff;box-shadow:0 30px 60px #0003;padding:40px 44px;position:relative">
+        <img src="../../logo/bunyancode-mark-color.svg" style="height:64px">
+        <div style="font:700 32px Sora;color:var(--n);margin-top:34px;letter-spacing:-.02em">Your Name</div>
+        <div class="mono" style="font-size:15px;color:var(--g);letter-spacing:.14em;font-weight:600">FOUNDER &amp; CEO</div>
+        <div class="mono" style="font-size:15px;color:#33474D;line-height:1.75;margin-top:20px">+93 700 000 000<br>hello@bunyancode.com<br>bunyancode.com</div>
+        <div style="position:absolute;right:0;bottom:0;width:120px;height:120px;background:var(--m);clip-path:polygon(100% 0,100% 100%,0 100%)"></div>
+      </div>
+    </div>
+    <!-- letterhead A4 -->
+    <div style="display:flex;gap:50px;align-items:center;justify-content:center">
+      <div style="width:560px;height:792px;background:#fff;box-shadow:0 30px 60px #0003;padding:56px 56px;position:relative;font-size:13px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start"><img src="../../logo/bunyancode-horizontal-color.svg" style="width:220px;margin:-10px 0 0 -10px"><div class="mono" style="font-size:11px;text-align:right;color:var(--slate);line-height:1.7">Kabul, Afghanistan<br>hello@bunyancode.com<br>bunyancode.com</div></div>
+        <div style="height:3px;background:linear-gradient(90deg,var(--n) 0 30%,var(--g) 30% 85%,var(--m) 85%);margin:30px 0 40px"></div>
+        <div class="mono" style="font-size:11px;color:var(--slate)">16 DECEMBER 2026 · REF BC-0001</div>
+        <div style="font:700 22px Sora;color:var(--n);margin:18px 0 14px">Project proposal</div>
+        <div style="color:#5B6B70;line-height:1.8">Dear client,<br><br>
+          <div style="height:9px;background:#E8EEEC;margin:8px 0;width:96%"></div><div style="height:9px;background:#E8EEEC;margin:8px 0"></div><div style="height:9px;background:#E8EEEC;margin:8px 0;width:88%"></div><div style="height:9px;background:#E8EEEC;margin:8px 0;width:93%"></div><div style="height:9px;background:#E8EEEC;margin:8px 0;width:60%"></div><br>
+          <div style="height:9px;background:#E8EEEC;margin:8px 0;width:91%"></div><div style="height:9px;background:#E8EEEC;margin:8px 0"></div><div style="height:9px;background:#E8EEEC;margin:8px 0;width:72%"></div></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:56px;background:var(--n);display:flex;align-items:center;justify-content:space-between;padding:0 56px" class="mono"><span style="color:var(--m);font-size:11px;letter-spacing:.16em">ENGINEERING SOLID SOFTWARE</span><span style="color:#8FB3B8;font-size:11px">BUNYANCODE TECHNOLOGIES</span></div>
+      </div>
+      <div style="width:420px;display:flex;flex-direction:column;gap:30px">
+        <div style="background:#fff;box-shadow:0 20px 40px #0002;padding:30px 34px">
+          <div class="mono" style="font-size:13px;color:var(--slate);letter-spacing:.14em;margin-bottom:16px">EMAIL SIGNATURE</div>
+          <div style="display:flex;gap:18px;align-items:center"><img src="../../logo/bunyancode-mark-color.svg" style="height:68px"><div style="border-left:2px solid var(--m);padding-left:18px"><div style="font:700 21px Sora;color:var(--n)">Your Name</div><div style="font-size:15px;color:var(--g);font-weight:600">Software Engineer</div><div class="mono" style="font-size:12px;color:var(--slate);margin-top:4px">bunyancode.com · +93 700 000 000</div></div></div>
+        </div>
+        <div style="background:var(--g);height:250px;box-shadow:0 20px 40px #0002;display:flex;align-items:center;justify-content:center;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)"><img src="../../logo/bunyancode-horizontal-white.svg" style="width:320px"></div>
+        <div class="mono" style="font-size:15px;color:var(--slate)">Envelope / folder band · green</div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Business card 85 × 55 mm · Letterhead A4</span><span>14</span></div>
+</section>
+
+<!-- 15 SOCIAL -->
+<section class="pg" style="background:var(--paper)">
+  <div class="hdr"><span><b>13</b> Social media</span><span>BunyanCode Brand Guidelines</span></div>
+  <div class="pad" style="display:grid;grid-template-columns:1fr 440px;gap:60px">
+    <div style="display:flex;flex-direction:column;gap:30px">
+      <!-- LinkedIn cover 1584x396 -> 1100x275 -->
+      <div style="position:relative">
+        <div style="width:1100px;height:275px;background:var(--n);position:relative;overflow:hidden;box-shadow:0 20px 40px #0002">
+          <div style="position:absolute;right:0;top:0;width:560px;height:100%;background:url(../patterns/wall-navy.svg) 0 0/900px;-webkit-mask:linear-gradient(90deg,transparent,#000 40%)"></div>
+          <div style="position:absolute;left:300px;top:64px"><div style="font:700 54px/1.05 Sora;color:#fff;letter-spacing:-.03em">Engineering <span style="color:var(--m)">solid</span> software.</div><div class="mono" style="color:#8FB3B8;font-size:17px;letter-spacing:.14em;margin-top:18px">WEB · MOBILE · CLOUD · AI</div></div>
+        </div>
+        <div style="position:absolute;left:50px;top:160px;width:200px;height:200px;border-radius:50%;background:#fff;border:6px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px #0003"><img src="../../logo/bunyancode-mark-color.svg" style="height:130px"></div>
+      </div>
+      <div class="mono" style="font-size:15px;color:var(--slate);margin-left:280px">LinkedIn / X cover + profile avatar</div>
+      <div style="display:flex;gap:30px;margin-top:80px">
+        <div style="width:340px;height:340px;background:var(--g);padding:32px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 20px 40px #0002" class="chip">
+          <div class="mono" style="color:var(--m);font-size:16px;letter-spacing:.14em;font-weight:700">// WE'RE HIRING</div>
+          <div style="font:700 40px/1.05 Sora;color:#fff;letter-spacing:-.03em">Senior Flutter Engineer</div>
+          <img src="../../logo/bunyancode-horizontal-nodesc-white.svg" style="width:170px">
+        </div>
+        <div style="width:340px;height:340px;background:#fff;padding:32px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 20px 40px #0002" class="chip">
+          <div style="font:700 80px/1 Sora;color:var(--n);letter-spacing:-.04em">99.9<span style="color:var(--g)">%</span></div>
+          <div style="font-size:21px;color:#33474D;line-height:1.4">Uptime across every system we shipped in 2026.</div>
+          <img src="../../logo/bunyancode-horizontal-nodesc-color.svg" style="width:170px">
+        </div>
+        <div style="width:340px;height:340px;background:url(../patterns/wall-navy.svg) center/700px;padding:32px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 20px 40px #0002" class="chip">
+          <div class="mono" style="color:var(--m);font-size:16px;letter-spacing:.14em;font-weight:700">TECH TIP #12</div>
+          <div class="mono" style="font-size:22px;color:#fff;line-height:1.5;background:#01354399;padding:12px">git commit -m<br><span style="color:var(--m)">"small &amp; often"</span></div>
+          <img src="../../logo/bunyancode-horizontal-nodesc-ondark.svg" style="width:170px">
+        </div>
+      </div>
+    </div>
+    <!-- phone story -->
+    <div style="width:420px;height:800px;border-radius:52px;background:#0B1F26;padding:14px;box-shadow:0 30px 60px #0004">
+      <div style="width:100%;height:100%;border-radius:40px;overflow:hidden;background:var(--n);position:relative">
+        <div style="position:absolute;inset:0;background:url(../patterns/wall-navy.svg) center/1100px;opacity:.7"></div>
+        <div style="position:absolute;inset:0;padding:60px 36px;display:flex;flex-direction:column;justify-content:space-between">
+          <img src="../../logo/bunyancode-horizontal-ondark.svg" style="width:220px">
+          <div><div class="mono" style="color:var(--m);font-size:15px;letter-spacing:.16em;font-weight:700">CASE STUDY</div><div style="font:700 46px/1.05 Sora;color:#fff;letter-spacing:-.03em;margin-top:12px">A banking app built for 1M users.</div></div>
+          <div class="chip" style="background:var(--m);color:var(--n);font:700 20px Sora;padding:18px;text-align:center">Read the story →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><img src="../../logo/bunyancode-horizontal-nodesc-color.svg"><span>15</span></div>
+</section>
+
+<!-- 16 DIGITAL -->
+<section class="pg">
+  <div class="hdr"><span><b>14</b> Digital &amp; product</span><span>BunyanCode Brand Guidelines</span></div>
+  <div class="pad" style="display:grid;grid-template-columns:1fr 360px;gap:60px;align-items:center">
+    <div style="height:800px;background:#fff;box-shadow:0 30px 70px #0003;border:1px solid var(--line);overflow:hidden">
+      <div style="height:40px;background:#E8EEEC;display:flex;align-items:center;gap:8px;padding-left:16px"><i style="width:12px;height:12px;border-radius:6px;background:#E58B8B"></i><i style="width:12px;height:12px;border-radius:6px;background:#E8C66B"></i><i style="width:12px;height:12px;border-radius:6px;background:#7CC9A0"></i><span class="mono" style="margin-left:20px;font-size:14px;color:var(--slate);background:#fff;padding:3px 18px">bunyancode.com</span></div>
+      <div style="height:760px;background:var(--n);position:relative">
+        <div style="position:absolute;right:0;top:0;width:55%;height:100%;background:url(../patterns/wall-navy.svg) center/1500px;-webkit-mask:linear-gradient(90deg,transparent,#000 50%)"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:30px 60px;position:relative"><img src="../../logo/bunyancode-horizontal-nodesc-ondark.svg" style="width:230px"><div style="display:flex;gap:40px;color:#C7DADC;font-size:19px;font-weight:600"><span>Services</span><span>Work</span><span>About</span><span>Careers</span><span class="chip" style="background:var(--m);color:var(--n);padding:8px 22px;margin-top:-8px">Contact</span></div></div>
+        <div style="position:relative;padding:110px 60px 0">
+          <div class="mono" style="color:var(--m);font-size:18px;letter-spacing:.18em;font-weight:700">&lt;/&gt; SOFTWARE ENGINEERING STUDIO</div>
+          <div style="font:700 92px/1.02 Sora;color:#fff;letter-spacing:-.04em;margin-top:24px">We build software<br>that <span style="color:var(--m)">stands.</span></div>
+          <p style="color:#C7DADC;font-size:24px;max-width:640px;margin-top:26px">Web platforms, mobile apps, cloud and AI — engineered on solid foundations.</p>
+          <div style="display:flex;gap:20px;margin-top:40px"><span class="chip" style="background:var(--g);color:#fff;font:700 22px Sora;padding:20px 40px">Start a project →</span><span class="chip" style="border:2px solid #ffffff44;color:#fff;font:600 22px Sora;padding:18px 40px">Our work</span></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:30px;align-items:center">
+      <img src="../../logo/bunyancode-appicon-dark.svg" style="width:220px;filter:drop-shadow(0 18px 30px #0003)">
+      <img src="../../logo/bunyancode-appicon-light.svg" style="width:220px;filter:drop-shadow(0 18px 30px #0003)">
+      <img src="../../logo/bunyancode-appicon-green.svg" style="width:220px;filter:drop-shadow(0 18px 30px #0003)">
+      <div class="mono" style="font-size:15px;color:var(--slate)">App icons · favicons</div>
+    </div>
+  </div>
+  <div class="ftr"><img src="../../logo/bunyancode-horizontal-nodesc-color.svg"><span>16</span></div>
+</section>
+
+<!-- 17 BACK -->
+<section class="pg dark" style="background:url(../patterns/wall-green.svg) center/cover">
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:50px">
+    <img src="../../logo/bunyancode-stacked-white.svg" style="width:520px">
+    <div class="mono" style="font-size:24px;letter-spacing:.2em;color:#fff">ENGINEERING SOLID SOFTWARE</div>
+  </div>
+</section>
+
+</body>
+</html>
