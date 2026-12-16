@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const path = require('path');
   const [out, dpi = '300', only = '', guides = ''] = process.argv.slice(2);
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1200, height: 820 }, deviceScaleFactor: (+dpi) / 96 });
-  await p.goto('file://' + path.resolve(__dirname, '../cover/cover.html'));
+  await p.goto('file://' + path.resolve(__dirname, '../cover/' + (process.env.COVER || 'cover.html')));
   await p.evaluate(async ([only, guides]) => {
     const L = [...document.querySelectorAll('.L')];
     if (only) L.forEach(e => e.style.display = e.id === only ? 'block' : 'none');

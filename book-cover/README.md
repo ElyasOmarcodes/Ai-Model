@@ -52,3 +52,28 @@ Higgsfield Nano Banana 3، 4K. د سرویس بوټانو حوالې انځور 
 python3 work/build_cover.py
 PDF=output/nredali-tsali-cover-print.pdf node work/render_cover.js output/nredali-tsali-cover.png 300
 ```
+
+---
+
+## نسخه ۲: روښانه سبک (`output/v2/`) — د لړۍ معیاري سبک
+د دوهم حوالې پوښ (سپین شالید + رنګه عمودي پټۍ + بېل شوی انځور) پر بنسټ.
+- **رنګونه:** ژور سور `#9B1B20` (د شهیدانو وینه)، تیاره رنګ `#2E2623`، کاغذي سپین `#F7F2EA`؛ نرم اسلامي ګرېه نقش (۸ کونجه ستوری).
+- **مخ:** سره پټۍ، شفاف بېل شوی انځور (نړېدلی څلی، قرآن پر رحل، بوټونه، کلاشینکوف، غاټول، کوترې)، دوه رنګه عنوان (نړېدلي تور، څلي سور)، فرعي عنوان او ټولوونکی.
+- **عطف:** سور، سپین عنوان، فرعي عنوان، ټولوونکی، د لوګو ځای.
+- **شا:** د نقل نښه، عنوان، د آل عمران ۱۶۹ آیت، لنډه پېژندنه، کم رنګه انځور، او سور بکس (لوګو، خپرندویه ټولنه، دوه QR).
+
+### فایلونه
+- `nredali-tsali-v2.psd` (7 لایې + guides)، `.xcf`
+- `nredali-tsali-v2-print.pdf`، `.png`، `.jpg` (300 dpi)
+- `nredali-tsali-v2-guides.png`
+- `-front-A5.jpg`، `-back-A5.jpg`، `-spine.png`، `-mockup.jpg`
+- `layers/`
+- `scenes/scene-fallen-pillar-fixed.*`: سم شوی پرېوتی څلی (یو سر مات، بل سر هوار بنسټ)
+- `scenes/hero-cutout-transparent.png`
+
+### د نورو کتابونو لپاره
+`work/build_cover_v2.py` په `work/spec.json` کې دا کیلي لولي: `palette` (رنګونه)، `hero` (انځور)، `out_html`، او متنونه. د نوي کتاب لپاره یوازې نوی spec، نوی انځور او نوی رنګ ورکړئ.
+```
+python3 work/build_cover_v2.py
+COVER=cover-v2.html PDF=output/v2/nredali-tsali-v2-print.pdf node work/render_cover.js output/v2/nredali-tsali-v2.png 300
+```
