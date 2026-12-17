@@ -30,27 +30,34 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Prepare official brand assets
+      - name: Prepare official BunyanCode brand assets
         working-directory: bunyancode/android/app/src/main
         run: |
-          mkdir -p res/font res/mipmap-xxxhdpi assets
+          mkdir -p res/font res/drawable-nodpi res/mipmap-xxxhdpi assets
           BASE="https://raw.githubusercontent.com/ElyasOmarcodes/Ai-Model/ccr-78fc38a1-axnval/bunyancode"
-          curl -L "$BASE/brand/fonts/Vazirmatn%5Bwght%5D.ttf" -o res/font/vazirmatn.ttf
-          curl -L "$BASE/brand/fonts/Sora%5Bwght%5D.ttf" -o res/font/sora.ttf
-          curl -L "$BASE/brand/fonts/Manrope%5Bwght%5D.ttf" -o res/font/manrope.ttf
-          curl -L "$BASE/brand/fonts/JetBrainsMono%5Bwght%5D.ttf" -o res/font/jetbrains_mono.ttf
-          curl -L "$BASE/logo/png/bunyancode-appicon-dark.png" -o res/mipmap-xxxhdpi/ic_launcher.png
-          curl -L "$BASE/brand/patterns/wall-navy.svg" -o assets/bunyan-wall-navy.svg
-          test -s res/font/vazirmatn.ttf
-          test -s res/mipmap-xxxhdpi/ic_launcher.png
+          curl --fail --location --silent --show-error "$BASE/brand/fonts/Vazirmatn%5Bwght%5D.ttf" -o res/font/vazirmatn.ttf
+          curl --fail --location --silent --show-error "$BASE/brand/fonts/Sora%5Bwght%5D.ttf" -o res/font/sora.ttf
+          curl --fail --location --silent --show-error "$BASE/logo/png/bunyancode-appicon-dark.png" -o res/drawable-nodpi/bunyan_app_icon.png
+          curl --fail --location --silent --show-error "$BASE/logo/png/bunyancode-horizontal-color.png" -o res/drawable-nodpi/bunyan_logo.png
+          curl --fail --location --silent --show-error "$BASE/logo/png/bunyancode-appicon-dark.png" -o res/mipmap-xxxhdpi/ic_launcher.png
+          curl --fail --location --silent --show-error "$BASE/brand/patterns/wall-navy.svg" -o assets/bunyan-wall-navy.svg
+          test "$(wc -c < res/font/vazirmatn.ttf)" -gt 100000
+          test "$(wc -c < res/font/sora.ttf)" -gt 50000
+          test "$(wc -c < res/drawable-nodpi/bunyan_logo.png)" -gt 50000
 
-      - name: Build debug APK
+      - name: Build optimized release APK
         working-directory: bunyancode/android
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleRelease --no-daemon
 
-      - name: Upload APK
+      - name: Report APK size
+        working-directory: bunyancode/android/app/build/outputs/apk/release
+        run: |
+          ls -lh app-release-unsigned.apk
+          sha256sum app-release-unsigned.apk
+
+      - name: Upload optimized APK
         uses: actions/upload-artifact@v4
         with:
-          name: bunyancode-android-debug
-          path: bunyancode/android/app/build/outputs/apk/debug/app-debug.apk
+          name: bunyancode-android-release
+          path: bunyancode/android/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
