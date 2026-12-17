@@ -37,12 +37,16 @@ jobs:
           BASE="https://raw.githubusercontent.com/ElyasOmarcodes/Ai-Model/ccr-78fc38a1-axnval/bunyancode"
           curl --fail --location --silent --show-error "$BASE/brand/fonts/Vazirmatn%5Bwght%5D.ttf" -o res/font/vazirmatn.ttf
           curl --fail --location --silent --show-error "$BASE/brand/fonts/Sora%5Bwght%5D.ttf" -o res/font/sora.ttf
+          curl --fail --location --silent --show-error "$BASE/brand/fonts/Manrope%5Bwght%5D.ttf" -o res/font/manrope.ttf
+          curl --fail --location --silent --show-error "$BASE/brand/fonts/JetBrainsMono%5Bwght%5D.ttf" -o res/font/jetbrainsmono.ttf
           curl --fail --location --silent --show-error "$BASE/logo/png/bunyancode-appicon-dark.png" -o res/drawable-nodpi/bunyan_app_icon.png
           curl --fail --location --silent --show-error "$BASE/logo/png/bunyancode-horizontal-color.png" -o res/drawable-nodpi/bunyan_logo.png
           curl --fail --location --silent --show-error "$BASE/logo/png/bunyancode-appicon-dark.png" -o res/mipmap-xxxhdpi/ic_launcher.png
           curl --fail --location --silent --show-error "$BASE/brand/patterns/wall-navy.svg" -o assets/bunyan-wall-navy.svg
           test "$(wc -c < res/font/vazirmatn.ttf)" -gt 100000
           test "$(wc -c < res/font/sora.ttf)" -gt 50000
+          test "$(wc -c < res/font/manrope.ttf)" -gt 50000
+          test "$(wc -c < res/font/jetbrainsmono.ttf)" -gt 50000
           test "$(wc -c < res/drawable-nodpi/bunyan_logo.png)" -gt 50000
 
       - name: Build optimized release APK
