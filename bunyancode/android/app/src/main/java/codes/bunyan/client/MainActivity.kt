@@ -141,7 +141,7 @@ private fun tr(lang:String,en:String,ps:String,fa:String)=when(lang){"ps"->ps;"f
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Surface(color=Mint.copy(alpha=.13f),shape=CircleShape) { Text("BUNYANCODE",color=Mint,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.4.sp,modifier=Modifier.padding(horizontal=12.dp,vertical=8.dp)) }
                         Spacer(Modifier.weight(1f))
-                        Icon(Icons.Outlined.Verified,color=Mint,contentDescription=null)
+                        Icon(Icons.Outlined.Verified,contentDescription=null,tint=Mint)
                     }
                     Spacer(Modifier.height(22.dp))
                     Text(tr(lang,"Engineering ideas into reality.","نظریې په حقیقت بدلوو.","ایده‌ها را به واقعیت تبدیل می‌کنیم."),color=Color.White,fontSize=29.sp,lineHeight=38.sp,fontWeight=FontWeight.Bold,letterSpacing=(-.6).sp)
@@ -208,7 +208,7 @@ private fun tr(lang:String,en:String,ps:String,fa:String)=when(lang){"ps"->ps;"f
         item { PageTitle(lang,"PORTFOLIO",tr(lang,"Made to make a difference.","د اغېز لپاره جوړ شوي.","برای ایجاد تفاوت ساخته شده‌اند."),tr(lang,"A growing collection of digital products and solutions by BunyanCode.","د بنیان کوډ د ډیجیټلي محصولاتو او حل‌لارو مخ پر زیاتېدونکی ټولګه.","مجموعه‌ای رو به رشد از محصولات و راهکارهای دیجیتال بنیان‌کد.")) }
         item {
             Column(Modifier.padding(horizontal=16.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color.White).padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                Box(Modifier.size(76.dp).clip(RoundedCornerShape(24.dp)).background(Color(0xFFEAF6F0)),contentAlignment=Alignment.Center) { Icon(Icons.Outlined.Workspaces,color=Green,modifier=Modifier.size(34.dp),contentDescription=null) }
+                Box(Modifier.size(76.dp).clip(RoundedCornerShape(24.dp)).background(Color(0xFFEAF6F0)),contentAlignment=Alignment.Center) { Icon(Icons.Outlined.Workspaces,contentDescription=null,modifier=Modifier.size(34.dp),tint=Green) }
                 Spacer(Modifier.height(16.dp)); Text(tr(lang,"Something good is taking shape.","یو ښه کار د جوړېدو په حال کې دی.","یک کار ارزشمند در حال شکل‌گیری است."),fontWeight=FontWeight.Bold,fontSize=17.sp,color=Navy,textAlign=TextAlign.Center)
                 Spacer(Modifier.height(7.dp)); Text(tr(lang,"Our featured projects will appear here soon. In the meantime, tell us what you want to build.","زموږ غوره پروژې به ډېر ژر دلته ښکاره شي. تر هغه وخته خپله نظریه راسره شریکه کړئ.","به‌زودی پروژه‌های منتخب ما اینجا نمایش داده می‌شوند. فعلاً ایده خود را با ما در میان بگذارید."),fontSize=12.sp,color=Slate,lineHeight=20.sp,textAlign=TextAlign.Center)
             }
