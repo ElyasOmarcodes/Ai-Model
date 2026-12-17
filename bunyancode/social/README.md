@@ -24,5 +24,5 @@
 `preview-sheet.jpg`: د ټولو ډیزاینونو کتنه.
 
 **بیا جوړول:** `python3 work/social.py && node work/social_png.js && node work/social_png.js 2`
-(خدمتونه، شعار او `bunyancode.com` د `work/social.py` په سر کې بدلېږي.)
-`bunyancode.com` ځای‌ناستی دی، که ستاسو اصلي پته بله وي.
+(خدمتونه، شعار او وېب‌پته د `work/social.py` په سر کې بدلېږي.)
+وېب‌پته: `bunyan.codes`

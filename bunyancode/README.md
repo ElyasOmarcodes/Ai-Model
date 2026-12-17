@@ -39,4 +39,4 @@ node work/export_png.js           # PNG + favicons
 node work/book.js                 # guidelines PDF + pages
 node work/assets.js               # social + business card
 ```
-Contact details on the stationery (`Your Name`, phone, `bunyancode.com`) are placeholders.
+Contact details on the stationery (`Your Name`, phone) are placeholders; website: `bunyan.codes`.

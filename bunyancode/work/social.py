@@ -24,7 +24,7 @@ SERVICES = [  # (key, English, Pashto)
 ]
 TAG_EN = "Engineering solid software."
 TAG_PS = "کلک بنسټ، هوښیار کوډ"
-SITE = "bunyancode.com"
+SITE = "bunyan.codes"
 
 # ---------------- text ----------------
 FONTS = {"sora": "Sora[wght].ttf", "man": "Manrope[wght].ttf", "mono": "JetBrainsMono[wght].ttf", "vaz": "Vazirmatn[wght].ttf"}
