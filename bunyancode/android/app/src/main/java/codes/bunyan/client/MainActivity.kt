@@ -53,6 +53,7 @@ class MainActivity:ComponentActivity(){
  var lang by rememberSaveable{mutableStateOf(prefs.getString("lang","ps")?:"ps")}
  var intro by rememberSaveable{mutableStateOf(prefs.getBoolean("intro",false))}
  var logged by rememberSaveable{mutableStateOf(false)}
+ var guest by rememberSaveable{mutableStateOf(false)}
  var splash by remember{mutableStateOf(true)}
  var auth by rememberSaveable{mutableStateOf("login")}
  var tab by rememberSaveable{mutableStateOf("home")}
@@ -66,13 +67,14 @@ class MainActivity:ComponentActivity(){
    titleLarge=androidx.compose.ui.text.TextStyle(fontFamily=if(lang=="en")Manrope else Vazir,fontWeight=FontWeight.Bold),
    bodyLarge=androidx.compose.ui.text.TextStyle(fontFamily=if(lang=="en")Manrope else Vazir),bodyMedium=androidx.compose.ui.text.TextStyle(fontFamily=if(lang=="en")Manrope else Vazir))){
    Box(Modifier.fillMaxSize().background(Paper)){
-    AnimatedContent(if(splash)"splash" else if(!intro)"intro" else if(!logged)"auth" else "main",
+    LightWall(Modifier.fillMaxSize())
+    AnimatedContent(if(splash)"splash" else if(!intro)"intro" else if(!logged && !guest)"auth" else "main",
      transitionSpec={fadeIn(tween(350))+scaleIn(animationSpec=tween(350),initialScale=.985f) togetherWith fadeOut(tween(160))},label="app-stage"){stage->
      when(stage){
       "splash"->Splash()
       "intro"->Onboarding(lang,{lang=it;prefs.edit().putString("lang",it).apply()},{intro=true;prefs.edit().putBoolean("intro",true).apply()})
-      "auth"->Auth(lang,auth,{auth=it},{message=it},{logged=true})
-      else->Shell(lang,{lang=it;prefs.edit().putString("lang",it).apply()},tab,{tab=it},{logged=false;auth="login"},{message=it})
+      "auth"->Auth(lang,auth,{auth=it},{message=it},{logged=true;guest=false},{guest=true})
+      else->Shell(lang,{lang=it;prefs.edit().putString("lang",it).apply()},tab,{tab=it},{logged=false;guest=false;auth="login"},{message=it})
      }
     }
     SnackbarHost(snack,Modifier.align(Alignment.BottomCenter))
@@ -82,11 +84,28 @@ class MainActivity:ComponentActivity(){
 }
 
 @Composable private fun Wall(modifier:Modifier,color:Color){
- Canvas(modifier){val s=46.dp.toPx();for(r in 0..((size.height/s).toInt()+2))for(c in 0..((size.width/s).toInt()+2)){
-  val x=c*s+(if(r%2==0)0f else s/2);val y=r*s
-  val p=Path().apply{moveTo(x+s*.2f,y);lineTo(x+s*.8f,y);lineTo(x+s,y+s*.2f);lineTo(x+s,y+s*.8f);lineTo(x+s*.8f,y+s);lineTo(x+s*.2f,y+s);lineTo(x,y+s*.8f);lineTo(x,y+s*.2f);close()}
-  drawPath(p,color,style=Stroke(1.dp.toPx()))
- }}
+ Canvas(modifier){
+  val sx=size.width/1920f;val sy=size.height/1080f;val tileW=128f*sx;val tileH=56f*sy
+  val palette=listOf(Color(0xFF009458),Color(0xFF008F55),Color(0xFF00995B),Color(0xFF03A866),Color(0xFF10B877))
+  for(r in 0..((size.height/tileH).toInt()+1))for(c in -1..((size.width/tileW).toInt()+1)){
+   val x=c*tileW+(if(r%2==0)0f else -tileW/2);val y=r*tileH
+   val w=120f*sx;val h=48f*sy;val cut=12f*sx;val cutY=12f*sy
+   val p=Path().apply{moveTo(x+cut,y);lineTo(x+w-cut,y);lineTo(x+w,y+cutY);lineTo(x+w,y+h-cutY);lineTo(x+w-cut,y+h);lineTo(x+cut,y+h);lineTo(x,y+h-cutY);lineTo(x,y+cutY);close()}
+   drawPath(p,palette[(r*7+c*3+31).mod(palette.size)].copy(alpha=(color.alpha*.32f).coerceIn(.025f,.32f)))
+  }
+ }
+}
+@Composable private fun LightWall(modifier:Modifier){
+ Canvas(modifier){
+  val sx=size.width/1920f;val sy=size.height/1080f;val tileW=128f*sx;val tileH=56f*sy
+  val palette=listOf(Color(0xFFF4F7F6),Color(0xFFEEF3F1),Color(0xFFE6EEEB),Color(0xFFD6EFE5),Color(0xFFBDEBD9))
+  for(r in 0..((size.height/tileH).toInt()+1))for(c in -1..((size.width/tileW).toInt()+1)){
+   val x=c*tileW+(if(r%2==0)0f else -tileW/2);val y=r*tileH
+   val w=120f*sx;val h=48f*sy;val cut=12f*sx;val cutY=12f*sy
+   val p=Path().apply{moveTo(x+cut,y);lineTo(x+w-cut,y);lineTo(x+w,y+cutY);lineTo(x+w,y+h-cutY);lineTo(x+w-cut,y+h);lineTo(x+cut,y+h);lineTo(x,y+h-cutY);lineTo(x,y+cutY);close()}
+   drawPath(p,palette[(r*5+c*2+17).mod(palette.size)].copy(alpha=.72f))
+  }
+ }
 }
 @Composable private fun Splash(){
  val pulse= rememberInfiniteTransition(label="pulse").animateFloat(.94f,1.04f,infiniteRepeatable(tween(1000),RepeatMode.Reverse),label="scale")
@@ -134,7 +153,7 @@ class MainActivity:ComponentActivity(){
  }
 }
 
-@Composable private fun Auth(lang:String,mode:String,setMode:(String)->Unit,notify:(String)->Unit,success:()->Unit){
+@Composable private fun Auth(lang:String,mode:String,setMode:(String)->Unit,notify:(String)->Unit,success:()->Unit,onGuest:()->Unit){
  var name by rememberSaveable{mutableStateOf("")};var email by rememberSaveable{mutableStateOf("")};var pass by rememberSaveable{mutableStateOf("")};var confirm by rememberSaveable{mutableStateOf("")};var show by remember{mutableStateOf(false)};var agreed by rememberSaveable{mutableStateOf(false)}
  val keyboard=LocalSoftwareKeyboardController.current
  val title=when(mode){"register"->tr(lang,"Create your account","خپل حساب جوړ کړئ","ساخت حساب");"reset"->tr(lang,"Reset password","پاسورډ بېرته تنظیم کړئ","بازیابی گذرواژه");else->tr(lang,"Welcome back.","بېرته ښه راغلاست.","خوش برگشتید.")}
@@ -169,6 +188,7 @@ class MainActivity:ComponentActivity(){
   if(mode=="login"){
    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){HorizontalDivider(Modifier.weight(1f),color=Line);Text("  OR  ",fontSize=10.sp,color=Slate);HorizontalDivider(Modifier.weight(1f),color=Line)}
    OutlinedButton(onClick={notify(tr(lang,"Google Sign-In requires Firebase or another authentication provider. It is not connected yet.","Google ننوتل د Firebase یا بل Authentication خدمت ته اړتیا لري؛ لا نه دی نښلول شوی.","ورود گوگل نیازمند اتصال Firebase یا سرویس دیگر است."))},Modifier.fillMaxWidth().height(52.dp),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Line)){Icon(Icons.Outlined.AccountCircle,null);Spacer(Modifier.width(8.dp));Text(tr(lang,"Continue with Google","له Google سره دوام","ادامه با گوگل"))}
+   OutlinedButton(onClick=onGuest,modifier=Modifier.fillMaxWidth().height(52.dp),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Green),colors=ButtonDefaults.outlinedButtonColors(contentColor=Green)){Icon(Icons.Outlined.Explore,null);Spacer(Modifier.width(8.dp));Text(tr(lang,"Continue as guest","د مېلمه په توګه دوام","ادامه به‌عنوان مهمان"),fontWeight=FontWeight.Bold)}
    TextButton(onClick={setMode("reset")},modifier=Modifier.align(Alignment.End)){Text(tr(lang,"Forgot password?","پاسورډ مو هېر شوی؟","گذرواژه را فراموش کرده‌اید؟"),color=Green)}
   }
   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){Text(if(mode=="register")tr(lang,"Already have an account?","حساب لرئ؟","حساب دارید؟") else tr(lang,"New to BunyanCode?","نوي یاست؟","تازه‌وارد هستید؟"),fontSize=11.sp,color=Slate);TextButton(onClick={setMode(if(mode=="register")"login" else "register")}){Text(if(mode=="register")tr(lang,"Sign in","ننوتل","ورود") else tr(lang,"Create account","حساب جوړ کړئ","ساخت حساب"),color=Green,fontWeight=FontWeight.Bold)}}
