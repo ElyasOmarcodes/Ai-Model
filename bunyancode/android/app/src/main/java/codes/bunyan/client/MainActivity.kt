@@ -67,7 +67,7 @@ class MainActivity:ComponentActivity(){
    bodyLarge=androidx.compose.ui.text.TextStyle(fontFamily=if(lang=="en")Manrope else Vazir),bodyMedium=androidx.compose.ui.text.TextStyle(fontFamily=if(lang=="en")Manrope else Vazir))){
    Box(Modifier.fillMaxSize().background(Paper)){
     AnimatedContent(if(splash)"splash" else if(!intro)"intro" else if(!logged)"auth" else "main",
-     transitionSpec={fadeIn(tween(350))+scaleIn(initialScale=.985f,tween(350)) togetherWith fadeOut(tween(160))},label="app-stage"){stage->
+     transitionSpec={fadeIn(tween(350))+scaleIn(animationSpec=tween(350),initialScale=.985f) togetherWith fadeOut(tween(160))},label="app-stage"){stage->
      when(stage){
       "splash"->Splash()
       "intro"->Onboarding(lang,{lang=it;prefs.edit().putString("lang",it).apply()},{intro=true;prefs.edit().putBoolean("intro",true).apply()})
@@ -169,7 +169,7 @@ class MainActivity:ComponentActivity(){
   if(mode=="login"){
    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){HorizontalDivider(Modifier.weight(1f),color=Line);Text("  OR  ",fontSize=10.sp,color=Slate);HorizontalDivider(Modifier.weight(1f),color=Line)}
    OutlinedButton(onClick={notify(tr(lang,"Google Sign-In requires Firebase or another authentication provider. It is not connected yet.","Google ننوتل د Firebase یا بل Authentication خدمت ته اړتیا لري؛ لا نه دی نښلول شوی.","ورود گوگل نیازمند اتصال Firebase یا سرویس دیگر است."))},Modifier.fillMaxWidth().height(52.dp),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Line)){Icon(Icons.Outlined.AccountCircle,null);Spacer(Modifier.width(8.dp));Text(tr(lang,"Continue with Google","له Google سره دوام","ادامه با گوگل"))}
-   TextButton(onClick={setMode("reset"),Modifier.align(Alignment.End)){Text(tr(lang,"Forgot password?","پاسورډ مو هېر شوی؟","گذرواژه را فراموش کرده‌اید؟"),color=Green)}
+   TextButton(onClick={setMode("reset")},modifier=Modifier.align(Alignment.End)){Text(tr(lang,"Forgot password?","پاسورډ مو هېر شوی؟","گذرواژه را فراموش کرده‌اید؟"),color=Green)}
   }
   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){Text(if(mode=="register")tr(lang,"Already have an account?","حساب لرئ؟","حساب دارید؟") else tr(lang,"New to BunyanCode?","نوي یاست؟","تازه‌وارد هستید؟"),fontSize=11.sp,color=Slate);TextButton(onClick={setMode(if(mode=="register")"login" else "register")}){Text(if(mode=="register")tr(lang,"Sign in","ننوتل","ورود") else tr(lang,"Create account","حساب جوړ کړئ","ساخت حساب"),color=Green,fontWeight=FontWeight.Bold)}}
   Spacer(Modifier.height(28.dp))
