@@ -1,0 +1,67 @@
+name: Build BunyanCode Android App
+
+on:
+  push:
+    branches:
+      - ccr-78fc38a1-axnval
+    paths:
+      - 'bunyancode/android/**'
+      - 'bunyancode/logo/**'
+      - 'bunyancode/brand/fonts/**'
+      - 'bunyancode/brand/patterns/**'
+      - '.github/workflows/build-bunyancode-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout BunyanCode branch
+        uses: actions/checkout@v4
+        with:
+          ref: ccr-78fc38a1-axnval
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare official BunyanCode brand assets
+        working-directory: bunyancode/android/app/src/main
+        run: |
+          mkdir -p res/font res/drawable-nodpi res/mipmap-xxxhdpi assets
+          BASE="https://raw.githubusercontent.com/ElyasOmarcodes/Ai-Model/ccr-78fc38a1-axnval/bunyancode"
+          curl --fail --location --silent --show-error "$BASE/brand/fonts/Vazirmatn%5Bwght%5D.ttf" -o res/font/vazirmatn.ttf
+          curl --fail --location --silent --show-error "$BASE/brand/fonts/Sora%5Bwght%5D.ttf" -o res/font/sora.ttf
+          curl --fail --location --silent --show-error "$BASE/brand/fonts/Manrope%5Bwght%5D.ttf" -o res/font/manrope.ttf
+          curl --fail --location --silent --show-error "$BASE/brand/fonts/JetBrainsMono%5Bwght%5D.ttf" -o res/font/jetbrainsmono.ttf
+          curl --fail --location --silent --show-error "$BASE/logo/png/bunyancode-appicon-dark.png" -o res/drawable-nodpi/bunyan_app_icon.png
+          curl --fail --location --silent --show-error "$BASE/logo/png/bunyancode-horizontal-color.png" -o res/drawable-nodpi/bunyan_logo.png
+          curl --fail --location --silent --show-error "$BASE/logo/png/bunyancode-appicon-dark.png" -o res/mipmap-xxxhdpi/ic_launcher.png
+          curl --fail --location --silent --show-error "$BASE/brand/patterns/wall-navy.svg" -o assets/bunyan-wall-navy.svg
+          test "$(wc -c < res/font/vazirmatn.ttf)" -gt 100000
+          test "$(wc -c < res/font/sora.ttf)" -gt 50000
+          test "$(wc -c < res/font/manrope.ttf)" -gt 50000
+          test "$(wc -c < res/font/jetbrainsmono.ttf)" -gt 50000
+          test "$(wc -c < res/drawable-nodpi/bunyan_logo.png)" -gt 50000
+
+      - name: Build optimized release APK
+        working-directory: bunyancode/android
+        run: gradle assembleRelease --no-daemon
+
+      - name: Report APK size
+        working-directory: bunyancode/android/app/build/outputs/apk/release
+        run: |
+          ls -lh app-release-unsigned.apk
+          sha256sum app-release-unsigned.apk
+
+      - name: Upload optimized APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: bunyancode-android-release
+          path: bunyancode/android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
