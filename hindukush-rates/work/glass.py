@@ -8,14 +8,14 @@ def sdf(x, y, s):
 def smin(a, b, k):
     if k <= 0: return np.minimum(a, b)
     h = np.clip(.5+.5*(b-a)/k, 0, 1); return b*(1-h)+a*h-k*h*(1-h)
-def pane(img, shapes, blur=9, bezel=17, bend=34, tint=(255, 255, 255), a=.10, sat=1.35, gain=1.0, shadow=.34, rim=1.0, k=0, drop=16, disp=.05, sheen=.10):
+def pane(img, shapes, blur=9, bezel=17, bend=34, tint=(255, 255, 255), a=.10, sat=1.35, gain=1.0, shadow=.34, rim=1.0, k=0, drop=16, disp=.05, sheen=.10, shc=(0, 0, 0)):
     H, W = img.shape[:2]; m = 80*S//2+bezel*S; x0 = max(0, int(min(s["x"] for s in shapes)*S)-m); y0 = max(0, int(min(s["y"] for s in shapes)*S)-m)
     x1 = min(W, int(max(s["x"]+s["w"] for s in shapes)*S)+m); y1 = min(H, int(max(s["y"]+s["h"] for s in shapes)*S)+m)
     y, x = np.mgrid[y0:y1, x0:x1].astype(np.float32); x += .5; y += .5; d = sdf(x, y, shapes[0])
     for s in shapes[1:]: d = smin(d, sdf(x, y, s), k*S)
     cov = np.clip(.5-d, 0, 1); roi = img[y0:y1, x0:x1].copy()
     # soft contact + ambient shadow, only outside the glass
-    big = cv2.GaussianBlur(np.roll(cov, drop*S, 0), (0, 0), drop*S*.9); near = cv2.GaussianBlur(np.roll(cov, 2*S, 0), (0, 0), 3*S); sh = np.clip(big*shadow+near*shadow*.45, 0, 1); roi *= (1-sh*(1-cov))[..., None]
+    big = cv2.GaussianBlur(np.roll(cov, drop*S, 0), (0, 0), drop*S*.9); near = cv2.GaussianBlur(np.roll(cov, 2*S, 0), (0, 0), 3*S); sh = np.clip(big*shadow+near*shadow*.45, 0, 1); roi *= 1-(sh*(1-cov))[..., None]*(1-np.array(shc, np.float32))
     gx, gy = cv2.Sobel(d, cv2.CV_32F, 1, 0, ksize=3)/8, cv2.Sobel(d, cv2.CV_32F, 0, 1, ksize=3)/8; n = np.hypot(gx, gy)+1e-4; gx /= n; gy /= n; gx = cv2.GaussianBlur(gx, (0, 0), 1.2); gy = cv2.GaussianBlur(gy, (0, 0), 1.2)
     t = np.clip(-d/(bezel*S), 0, 1); u = 1-t; slope = u**3/np.sqrt(np.maximum(1-u**4, .05)); slope = np.minimum(slope, 2.2)/2.2   # convex squircle profile
     src = cv2.GaussianBlur(img, (0, 0), blur*S) if blur else img; soft = cv2.GaussianBlur(img, (0, 0), max(1.0, blur*S*.28))

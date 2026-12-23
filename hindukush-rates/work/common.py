@@ -22,9 +22,10 @@ def logo(w, ink="#fff", he=None, flap=True, style=""):
 def flap(w, fill, style="", extra=""):
     """the banner shape alone, used as the brand's graphic device"""
     return f'<svg class="a" width="{w}" height="{w*226/208:.1f}" viewBox="283 -6 208 226" style="{style}"><defs>{extra}</defs><path d="{FLAP}" fill="{fill}"/></svg>'
-def qr(size, ink="#000", style=""):
+def qr(size, ink="#000", style="", compact=False):
+    """compact: upper-case address fits the 21-module size, so modules are larger and scan at small sizes"""
     import segno
-    m = [list(r) for r in segno.make("https://"+SITE, error="m", micro=False).matrix]; n = len(m)
+    m = [list(r) for r in (segno.make(("https://"+SITE).upper(), version=1, error="l") if compact else segno.make("https://"+SITE, error="m", micro=False)).matrix]; n = len(m)
     return (f'<svg width="{size}" height="{size}" viewBox="0 0 {n} {n}" shape-rendering="crispEdges" style="display:block;{style}"><path fill="{ink}" d="'
             + "".join(f"M{x} {y}h1v1h-1z" for y, r in enumerate(m) for x, v in enumerate(r) if v) + '"/></svg>')
 def flag(code, size, style=""): return f'<img src="{A(f"flags/{code}.svg")}" style="display:block;width:{size}px;height:{size}px;border-radius:50%;{style}">'
