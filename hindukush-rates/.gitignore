@@ -2,4 +2,4 @@
 work/html/
 __pycache__/
 *.zip
-standalone/rates.png
+standalone/output/

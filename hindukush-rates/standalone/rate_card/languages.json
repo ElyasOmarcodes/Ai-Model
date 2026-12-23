@@ -1,0 +1,113 @@
+{
+  "ps": {
+    "dir": "rtl",
+    "org": "د هندوکش غږ نشراتي اداره",
+    "org_px": 26.5,
+    "title": "د افغانیو پر وړاندې د نن ورځې بهرنیو اسعارو [blue:پېر] او [orange:پلور]",
+    "title_px": 38,
+    "site": "hindukushpa.com",
+    "handle": "@hindukush_o",
+    "currency": "اسعار",
+    "amount": "اندازه",
+    "amount_px": 25,
+    "buy": "پېر",
+    "sell": "پلور",
+    "columns": [
+      "buy",
+      "sell"
+    ],
+    "week": [
+      "شنبه",
+      "یکشنبه",
+      "دوشنبه",
+      "سه‌شنبه",
+      "چهارشنبه",
+      "پنجشنبه",
+      "جمعه"
+    ],
+    "week_short": [
+      "ش",
+      "ی",
+      "د",
+      "س",
+      "چ",
+      "پ",
+      "ج"
+    ],
+    "day_px": 52
+  },
+  "fa": {
+    "dir": "rtl",
+    "org": "اداره نشراتی صدای هندوکش",
+    "org_px": 26.5,
+    "title": "[blue:خرید] و [orange:فروش] امروز اسعار خارجی در برابر افغانی",
+    "title_px": 38,
+    "site": "hindokosh.com",
+    "handle": "@s_hindokosh",
+    "currency": "اسعار",
+    "amount": "مقدار",
+    "amount_px": 25,
+    "buy": "خرید",
+    "sell": "فروش",
+    "columns": [
+      "buy",
+      "sell"
+    ],
+    "week": [
+      "شنبه",
+      "یکشنبه",
+      "دوشنبه",
+      "سه‌شنبه",
+      "چهارشنبه",
+      "پنجشنبه",
+      "جمعه"
+    ],
+    "week_short": [
+      "ش",
+      "ی",
+      "د",
+      "س",
+      "چ",
+      "پ",
+      "ج"
+    ],
+    "day_px": 52
+  },
+  "en": {
+    "dir": "ltr",
+    "org": "Voice Of Hindukush Publication Organisation",
+    "org_px": 22,
+    "title": "Today's [blue:Exchange Rates] for Foreign Currencies Against [orange:Afghani]",
+    "title_px": 31,
+    "site": "hindukushen.com",
+    "handle": "@v_hindukush",
+    "currency": "Currency",
+    "amount": "Amount",
+    "amount_px": 23,
+    "buy": "Buy",
+    "sell": "Sell",
+    "columns": [
+      "sell",
+      "buy"
+    ],
+    "week": [
+      "SATURDAY",
+      "SUNDAY",
+      "MONDAY",
+      "TUESDAY",
+      "WEDNESDAY",
+      "THURSDAY",
+      "FRIDAY"
+    ],
+    "week_short": [
+      "Sa",
+      "Su",
+      "Mo",
+      "Tu",
+      "We",
+      "Th",
+      "Fr"
+    ],
+    "day_px": 41
+  }
+}
