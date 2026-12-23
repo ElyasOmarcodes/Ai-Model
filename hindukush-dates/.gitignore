@@ -1,0 +1,5 @@
+__pycache__/
+*.ttf
+*.zip
+work/cache/
+output/
