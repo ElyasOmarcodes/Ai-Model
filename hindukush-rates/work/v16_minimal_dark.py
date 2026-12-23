@@ -1,0 +1,12 @@
+"""Version 16: minimal, dark. Flat navy, a grid of hairlines, figures as the only ornament."""
+from common import *
+X, Y0, CH = 64, 300, 172; CW = (1080-2*X)/2; G = "#8FA6D3"
+def cell(i, r):
+    c = i % 2; y = Y0+(i//2)*CH; L = X+CW if c == 0 else X; pad = "padding:0 0 0 34px" if c == 0 else "padding:0 34px 0 0"
+    v = lambda t, k, col: f'<div><div style="display:flex;align-items:center;gap:7px;font:400 20px Modam;color:{G}">{ic(t[0], 23, G, "light")}{t[1]}</div><div class="n" style="font:700 48px/1.2 Modam;color:{col};text-align:right">{r[k]}</div></div>'
+    return f"""<div class="a" style="left:{L}px;width:{CW}px;top:{y}px;height:{CH}px;{pad};{"border-top:1.500px solid #ffffff24" if i > 1 else ""}"><div style="display:flex;align-items:center;gap:13px;margin-top:20px;color:#fff">{flag(r["flag"], 36, "box-shadow:0 0 0 2px #ffffffd9")}<span style="font:400 28px/1.3 Modam;flex:1;white-space:nowrap">{r["name"]}</span><span style="font:400 20px Modam;color:{G}">اندازه <span class="n" style="font-weight:700">{r["qty"]}</span></span></div><div style="display:grid;grid-template-columns:1fr 1fr;margin-top:15px">{v(BUY, "buy", "#fff")}{v(SELL, "sell", OR2)}</div></div>"""
+fg = f"""<div class="a" style="right:{X}px;top:66px">{logo(240, flap=False)}</div><div class="a" style="left:{X}px;top:66px;height:80px;color:#fff">{daybox(36, 40, 23, "light", OR2)}</div>
+<div class="a" style="right:{X}px;left:{X}px;top:196px;color:#fff;font:400 35px/1.5 Modam;white-space:nowrap;display:flex;justify-content:space-between;align-items:center"><span>{TITLE}</span>{ic("arrows-left-right", 40, OR2, "light")}</div><div class="a" style="left:{X}px;right:{X}px;top:{Y0-14}px;height:2px;background:#ffffff66"></div>
+{"".join(cell(i, r) for i, r in enumerate(RATES))}<div class="a" style="left:539px;width:1.500px;top:{Y0+20}px;height:{5*CH-40}px;background:#ffffff24"></div><div class="a" style="left:{X}px;right:{X}px;top:{Y0+5*CH}px;height:2px;background:#ffffff66"></div>
+<div class="a" style="left:{X}px;right:{X}px;bottom:44px;height:96px;display:flex;align-items:center;gap:20px;direction:ltr;color:#fff"><div style="background:#fff;border-radius:12px;padding:8px">{qr(78, NAVY, compact=True)}</div><div style="font:700 26px/1.45 Modam">{SITE}<div style="font:400 22px/1.3 Modam;color:{G}">{HANDLE}</div></div><div style="flex:1"></div>{social(25, "#fff", 20)}</div>"""
+if __name__ == "__main__": render("16-minimal-dark", "", f'<div class="a" style="inset:0;background:{NAVY}"></div>', fg)

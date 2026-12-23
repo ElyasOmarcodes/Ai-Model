@@ -1,0 +1,20 @@
+"""Version 14: business channel. Screen frame, code blocks, crisp board, running strip."""
+from common import *
+X, SB, Y0, P, H = 40, 132, 316, 86, 78; WR = 1080-SB-2*X
+bg = f"""<div class="a" style="inset:0;background:radial-gradient(900px 700px at 30% 40%,#0D3A82,transparent 75%),linear-gradient({NAVY},{DEEP})"></div>{worldmap(1500, "#2C5AA8", 3.2, arcs=False, style="left:-330px;top:330px;opacity:.55")}
+<div class="a" style="right:0;top:0;width:{SB}px;height:1230px;background:linear-gradient({OR2},{OR1} 60%,#F27400)"></div>"""
+css = f".b{{position:absolute;height:{H}px;line-height:{H}px;white-space:nowrap}}"
+def row(i, r):
+    y = Y0+i*P; v = 1080-SB-X
+    return f"""<div class="b" style="left:{X}px;width:{WR}px;top:{y}px;background:linear-gradient(270deg,#1D479Fd9,#12337Dd9)"></div><div class="b" style="right:{SB+X}px;width:128px;top:{y}px;background:#fff;color:{NAVY};font-family:Modam;font-size:35px;font-weight:900;text-align:center;letter-spacing:.5px">{r["code"]}</div>
+<div class="b" style="right:{SB+X+146}px;top:{y}px;display:flex;align-items:center;gap:15px;color:#fff">{flag(r["flag"], 46, "box-shadow:0 0 0 2.500px #fff")}<div style="font:700 30px/1.15 Modam">{r["name"]}<div style="display:flex;gap:6px;align-items:center;font:400 19px/1.2 Modam;color:#B9CCF5">{ic("stack", 19, "#B9CCF5", "fill")}اندازه <span class="n">{r["qty"]}</span></div></div></div>
+<div class="b n" style="left:{X+196}px;width:180px;top:{y}px;text-align:center;color:#fff;font-size:42px;font-weight:700">{r["buy"]}</div><div class="b n" style="left:{X}px;width:186px;top:{y}px;text-align:center;color:{NAVY};background:linear-gradient({OR2},#FF9A10);font-size:42px;font-weight:900">{r["sell"]}</div>"""
+tick = "".join(f'<span style="display:inline-flex;align-items:center;gap:11px;margin:0 20px"><b style="color:{OR2}">{r["code"]}</b><span class="n">{r["buy"]}</span><i style="width:2px;height:22px;background:#fff6"></i><span class="n">{r["sell"]}</span></span>' for r in RATES[:4])
+hd = lambda l, w, h: f'<div class="a" style="left:{l}px;width:{w}px;top:{Y0-58}px;height:48px;color:#fff;font:700 27px Modam;display:grid;place-items:center">{th(h, 32, 9, tile=False)}</div>'
+fg = f"""<div class="a" style="right:{SB+X}px;top:44px">{logo(300, flap=False)}</div><div class="a" style="left:{X}px;top:46px;height:84px;padding:0 28px;background:#fff;color:{NAVY}">{daybox(39, 42, 22, "fill")}</div>
+<div class="a" style="left:{X}px;width:{WR}px;top:172px;color:#fff;font:900 33px/1.5 Modam;text-align:right;white-space:nowrap;border-right:9px solid {OR1};padding-right:18px">{TITLE}</div>
+<div class="a" style="right:0;top:0;width:{SB}px;height:1230px;color:{NAVY}"><div style="position:absolute;top:44px;left:0;right:0;display:flex;justify-content:center">{ic("chart-line", 82, NAVY, "bold")}</div><div style="position:absolute;top:612px;left:50%;transform:translate(-50%,-50%) rotate(-90deg);font:900 84px/1 Modam;white-space:nowrap">د اسعارو نرخونه</div><div style="position:absolute;bottom:72px;left:0;right:0;display:flex;justify-content:center">{ic("currency-circle-dollar", 74, NAVY, "bold")}</div></div>
+<div class="a" style="right:{SB+X}px;top:{Y0-58}px;height:48px;color:#fff;font:700 27px Modam;display:grid;place-items:center">{th(CUR, 32, 9, tile=False)}</div>{hd(X+196, 180, BUY)}{hd(X, 186, SELL)}{"".join(row(i, r) for i, r in enumerate(RATES))}
+<div class="a" style="left:0;right:0;top:1190px;height:52px;background:{DEEP};border-top:3px solid {OR1};overflow:hidden;color:#fff;font:700 24px/49px Modam;white-space:nowrap;direction:ltr"><div style="display:flex;justify-content:space-between;padding:0 {X-20}px">{tick}</div></div>
+<div class="a" style="left:0;right:0;bottom:0;height:108px;background:#fff"></div><div class="a" style="left:{X}px;right:{X}px;bottom:0;height:108px;display:flex;align-items:center;gap:20px;direction:ltr;color:{NAVY}">{qr(84, NAVY, compact=True)}<div style="font:900 32px Modam">{SITE}</div><div style="flex:1"></div><div style="font:700 26px Modam">{HANDLE}</div>{social(27, "#F07A00", 14)}</div>"""
+if __name__ == "__main__": render("14-market", css, bg, fg)

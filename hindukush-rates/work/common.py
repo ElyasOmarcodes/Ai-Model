@@ -40,3 +40,29 @@ def render(name, css, bg, fg, styles=None):
 body{{font-family:Modam;direction:rtl;-webkit-font-smoothing:antialiased}}#bg,#fg{{position:absolute;inset:0;overflow:hidden}}.a{{position:absolute}}.n{{font-feature-settings:'tnum';direction:ltr;unicode-bidi:isolate}}{css}</style><div id="bg">{bg}</div><div id="fg">{fg}</div>""")
     env = dict(os.environ); env.setdefault("NODE_PATH", subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip())
     subprocess.run(["node", str(R/"work/shot.js"), str(p), str(HTML/name)], check=True, env=env); compose(str(HTML/name), str(R/"output"/f"{name}.png"), styles or {})
+def ic(name, size, color="currentColor", w="duotone", style=""):
+    """Phosphor icon (MIT), inlined so it takes any colour"""
+    s = (R/"assets/icons"/f"{name}-{w}.svg").read_text(); s = s[s.index(">")+1:s.rindex("</svg>")]
+    return f'<svg width="{size}" height="{size}" viewBox="0 0 256 256" fill="{color}" style="color:{color};flex:none;display:block;{style}">{s}</svg>'
+CUR, QTY, BUY, SELL = ("coins", "اسعار"), ("stack", "اندازه"), ("shopping-cart-simple", "پېر"), ("tag", "پلور")
+CHIP = {"coins": ("#2B53AB", "#122368"), "stack": ("#8FA6CF", "#6480B4"), "shopping-cart-simple": ("#4F86F0", "#2B53AB"), "tag": (OR2, "#FF7A00")}
+def chip(name, size, bg=None, color="#fff", w="fill", k=.62, r=.30):
+    """icon on a small rounded tile, like an app-settings row"""
+    a, b = bg or CHIP[name]; return f'<span style="flex:none;width:{size}px;height:{size}px;border-radius:{size*r:.0f}px;display:grid;place-items:center;background:linear-gradient(150deg,{a},{b});box-shadow:0 3px 8px {b}40">{ic(name, round(size*k), color, w)}</span>'
+def th(h, size=30, gap=9, w="fill", color="currentColor", just="center", tile=True, bg=None, fg="#fff"):
+    """column header: icon (on a tile unless tile=False) + label"""
+    return f'<span style="display:flex;align-items:center;justify-content:{just};gap:{gap}px">{chip(h[0], size+6, bg, fg) if tile else ic(h[0], size, color, w)}<span>{h[1]}</span></span>'
+def daybox(px, icon=None, dpx=None, w="duotone", color="currentColor"):
+    """weekday with calendar icon; the date sits under it when data.json has one"""
+    return f'<div style="height:100%;display:flex;align-items:center;justify-content:center;gap:{px*.34:.0f}px;font:900 {px if not DATE else px*.84:.0f}px/1.12 Modam;white-space:nowrap">{ic("calendar-dots", icon or px*1.12, color, w)}<div style="text-align:center">{DAY}'+(f'<div style="font:700 {dpx or px*.55:.0f}px/1.15 Modam">{DATE}</div>' if DATE else "")+'</div></div>'
+WHERE = {"us": (-77, 38.9), "eu": (4.4, 50.8), "gb": (-1.5, 53.5), "cn": (116.4, 39.9), "sa": (46.7, 24.7), "ae": (54.4, 24.4), "ch": (8.2, 46.8), "ir": (51.4, 35.7), "in": (77.2, 28.6), "pk": (73.1, 33.7)}
+def worldmap(w, dot="#C3D0E6", r=2.6, arc=OR1, hub=OR1, sw=2.6, style="", arcs=True, dots=True, k=1.22):
+    """dotted map; arcs run from the home of each currency in data.json to Kabul"""
+    s = w/280; X = lambda lon: (lon+128)*s; Y = lambda lat: (74-lat)*s*k; H = 110*s*k; kx, ky = X(69.2), Y(34.5)
+    d = "".join(f"M{X(a):.1f} {Y(b):.1f}h0" for a, b in json.loads((R/"assets/map.json").read_text())); o = f'<path d="{d}" stroke="{dot}" stroke-width="{2*r}" stroke-linecap="round"/>' if dots else ""
+    if arcs:
+        for c in RATES:
+            x, y = X(WHERE[c["flag"]][0]), Y(WHERE[c["flag"]][1]); L = ((x-kx)**2+(y-ky)**2)**.5
+            o += f'<path d="M{x:.1f} {y:.1f}Q{(x+kx)/2:.1f} {min(y, ky)-L*.34:.1f} {kx:.1f} {ky:.1f}" stroke="{arc}" stroke-width="{sw}" stroke-linecap="round" opacity=".85"/><circle cx="{x:.1f}" cy="{y:.1f}" r="{sw*2.1:.1f}" fill="{arc}" stroke="none"/>'
+        o += f'<circle cx="{kx:.1f}" cy="{ky:.1f}" r="{sw*7:.1f}" fill="{hub}" opacity=".22"/><circle cx="{kx:.1f}" cy="{ky:.1f}" r="{sw*3.6:.1f}" fill="{hub}" stroke="#fff" stroke-width="{sw*1.1:.1f}"/>'
+    return f'<svg class="a" width="{w}" height="{H:.0f}" viewBox="0 0 {w} {H:.0f}" fill="none" style="{style}">{o}</svg>'

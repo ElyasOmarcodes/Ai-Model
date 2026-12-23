@@ -8,31 +8,27 @@ def sdf(x, y, s):
 def smin(a, b, k):
     if k <= 0: return np.minimum(a, b)
     h = np.clip(.5+.5*(b-a)/k, 0, 1); return b*(1-h)+a*h-k*h*(1-h)
-def pane(img, shapes, blur=9, bezel=17, bend=34, tint=(255, 255, 255), a=.10, sat=1.35, gain=1.0, shadow=.34, rim=1.0, k=0, drop=16, disp=.05, sheen=.10, shc=(0, 0, 0), edge=0, line=0, linec=(.35, .50, .88)):
-    """edge: how clear the lens border stays (0 = evenly frosted, 1 = no tint at the rim); line: fine shaded contour inside the rim"""
-    H, W = img.shape[:2]; m = 80*S//2+bezel*S; x0 = max(0, int(min(s["x"] for s in shapes)*S)-m); y0 = max(0, int(min(s["y"] for s in shapes)*S)-m)
+def pane(img, shapes, blur=9, bezel=17, bend=34, tint=(255, 255, 255), a=.10, sat=1.35, shadow=.34, rim=1.0, k=0, drop=16, disp=.05, sheen=.10, shc=(0, 0, 0), edge=0):
+    """edge: how much clearer the lens border is than the frosted centre. No contour is ever drawn: volume comes from
+    refraction, a soft inner glow, and one hairline of light that peaks at two opposite corners and dies away between them."""
+    H, W = img.shape[:2]; m = int(drop*S*3.2)+8; x0 = max(0, int(min(s["x"] for s in shapes)*S)-m); y0 = max(0, int(min(s["y"] for s in shapes)*S)-m)
     x1 = min(W, int(max(s["x"]+s["w"] for s in shapes)*S)+m); y1 = min(H, int(max(s["y"]+s["h"] for s in shapes)*S)+m)
     y, x = np.mgrid[y0:y1, x0:x1].astype(np.float32); x += .5; y += .5; d = sdf(x, y, shapes[0])
     for s in shapes[1:]: d = smin(d, sdf(x, y, s), k*S)
-    cov = np.clip(.5-d, 0, 1); roi = img[y0:y1, x0:x1].copy()
-    # soft contact + ambient shadow, only outside the glass
-    big = cv2.GaussianBlur(np.roll(cov, drop*S, 0), (0, 0), drop*S*.9); near = cv2.GaussianBlur(np.roll(cov, 2*S, 0), (0, 0), 3*S); sh = np.clip(big*shadow+near*shadow*.45, 0, 1); roi *= 1-(sh*(1-cov))[..., None]*(1-np.array(shc, np.float32))
-    gx, gy = cv2.Sobel(d, cv2.CV_32F, 1, 0, ksize=3)/8, cv2.Sobel(d, cv2.CV_32F, 0, 1, ksize=3)/8; n = np.hypot(gx, gy)+1e-4; gx /= n; gy /= n; gx = cv2.GaussianBlur(gx, (0, 0), 1.2); gy = cv2.GaussianBlur(gy, (0, 0), 1.2)
-    t = np.clip(-d/(bezel*S), 0, 1); u = 1-t; slope = u**3/np.sqrt(np.maximum(1-u**4, .05)); slope = np.minimum(slope, 2.2)/2.2   # convex squircle profile
-    src = cv2.GaussianBlur(img, (0, 0), blur*S) if blur else img; soft = cv2.GaussianBlur(img, (0, 0), max(1.0, blur*S*.28))
-    px, py = x-.5-gx*slope*bend*S, y-.5-gy*slope*bend*S; out = np.empty_like(roi)
+    cov = np.clip(.5-d, 0, 1); q = int(blur*S*3)+4; X0, Y0, X1, Y1 = max(0, x0-q), max(0, y0-q), min(W, x1+q), min(H, y1+q); part = img[Y0:Y1, X0:X1]
+    src = cv2.GaussianBlur(part, (0, 0), max(.6, blur*S)); soft = cv2.GaussianBlur(part, (0, 0), max(.8, blur*S*.45)); roi = img[y0:y1, x0:x1].copy()
+    # one wide ambient shadow, pulled in from the sides so it reads as height, not as an outline
+    body = np.clip(.5-(d+drop*S*.30), 0, 1); sh = cv2.GaussianBlur(np.roll(body, int(drop*S*.72), 0), (0, 0), drop*S*.80)*shadow; roi *= 1-(sh*(1-cov))[..., None]*(1-np.array(shc, np.float32))
+    ds = cv2.GaussianBlur(d, (0, 0), 1.6); gx, gy = cv2.Sobel(ds, cv2.CV_32F, 1, 0, ksize=3)/8, cv2.Sobel(ds, cv2.CV_32F, 0, 1, ksize=3)/8; n = np.hypot(gx, gy)+1e-4; gx /= n; gy /= n
+    u = 1-np.clip(-d/(bezel*S), 0, 1); u = u*u*(3-2*u); slope = u*u/np.sqrt(1.12-u*u)/2.89             # lens thickness falls smoothly to the border
+    out = np.empty_like(roi); w = u*.85
     for c, f in enumerate((1-disp, 1, 1+disp)):          # dispersion: each channel bends a little differently
-        qx, qy = x-.5-gx*slope*bend*S*f, y-.5-gy*slope*bend*S*f; A = cv2.remap(src[..., c], qx, qy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT); B = cv2.remap(soft[..., c], qx, qy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-        w = np.clip(slope*1.6, 0, 1); out[..., c] = A*(1-w)+B*w
-    l = out @ np.array([.299, .587, .114], np.float32); out = (l[..., None]+(out-l[..., None])*sat)*gain
-    aa = (a*(1-edge*u**1.3))[..., None]; out = out*(1-aa)+np.array(tint, np.float32)*aa
-    # light: key from the top-left, bounce from the bottom-right, thin bright rim + wide soft glow
-    ndl = -(gx*.55+gy*.835); key = np.clip(ndl, 0, 1)**1.5; back = np.clip(-ndl, 0, 1)**2.2
-    if line: out *= 1-(line*np.exp(-((-d-6.0)/2.6)**2)*(.22+.78*np.clip(-ndl+.30, 0, 1)))[..., None]*(1-np.array(linec, np.float32))
-    hl = np.exp(-((-d-1.7)/(1.35+.55*bool(line)))**2); glow = u**5*np.clip(-d*2, 0, 1)
-    L = rim*(hl*(.20+.80*key+.55*back)+glow*(.30*key+.17*back)); ty = (y-shapes[0]["y"]*S)/(shapes[0]["h"]*S); L += sheen*np.clip(1-ty*1.9, 0, 1)**1.6
-    out = out+(255-out)*np.clip(L, 0, 1)[..., None]; out *= (1-.10*np.exp(-((-d-4.5)/2.2)**2)*np.clip(ndl*-1+.3, 0, 1))[..., None]
-    img[y0:y1, x0:x1] = roi*(1-cov[..., None])+np.clip(out, 0, 255)*cov[..., None]
+        qx, qy = x-.5-X0-gx*slope*bend*S*f, y-.5-Y0-gy*slope*bend*S*f; A = cv2.remap(src[..., c], qx, qy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT); B = cv2.remap(soft[..., c], qx, qy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT); out[..., c] = A*(1-w)+B*w
+    l = out @ np.array([.299, .587, .114], np.float32); out = l[..., None]+(out-l[..., None])*sat; aa = (a*(1-edge*u))[..., None]; out = out*(1-aa)+np.array(tint, np.float32)*aa
+    ax = gx*.66+gy*.75; spec = .10+.62*np.clip(-ax, 0, 1)**2.6+.40*np.clip(ax, 0, 1)**3.4                 # facing the light / bounce on the far corner
+    hair = np.clip(1.25-abs(-d-1.0)/1.35, 0, 1); hair = hair*hair*(3-2*np.minimum(hair, 1)); glow = u**3*(.16*np.clip(-ax, 0, 1)+.07)
+    hgt = max(s["y"]+s["h"] for s in shapes)*S-min(s["y"] for s in shapes)*S; ty = (y-min(s["y"] for s in shapes)*S)/hgt; L = rim*(hair*spec+glow)+sheen*np.clip(1-ty*1.6, 0, 1)**2
+    out = out+(255-out)*np.clip(L, 0, 1)[..., None]; img[y0:y1, x0:x1] = roi*(1-cov[..., None])+np.clip(out, 0, 255)*cov[..., None]
 def calm(img, v, white=(249, 251, 255)):
     """lift the backdrop towards white; dark and saturated areas are lifted the most, so it never competes with the figures"""
     top = img.max(2, keepdims=True); img = img*(1+.85*(np.maximum(top, 246)/np.maximum(top, 1)-1))      # darks become clean pastels, not grey
