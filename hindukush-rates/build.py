@@ -1,11 +1,11 @@
-"""Render every version from data.json (PNG + JPG + preview):  python3 build.py [1 ... 16]"""
+"""Render every version from data.json (PNG + JPG + preview):  python3 build.py [1 ... 17]"""
 import subprocess, sys, pathlib
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 R = pathlib.Path(__file__).resolve().parent; O = R/"output"
 V = {"1": ("v1_glass_dark", "1-glass-dark"), "2": ("v2_glass_light", "2-glass-light"), "3": ("v3_widgets", "3-widgets"), "4": ("v4_broadcast", "4-broadcast"), "5": ("v5_press", "5-press"),
      "6": ("v6_light_peaks", "6-light-peaks"), "7": ("v7_light_silk", "7-light-silk"), "8": ("v8_light_orbs", "8-light-orbs"), "9": ("v9_light_reeded", "9-light-reeded"), "10": ("v10_light_brand", "10-light-brand"),
-     "11": ("v11_minimal", "11-minimal"), "12": ("v12_newsmap", "12-news-map"), "13": ("v13_newspaper", "13-newspaper"), "14": ("v14_market", "14-market"), "15": ("v15_block", "15-block"), "16": ("v16_minimal_dark", "16-minimal-dark")}
+     "11": ("v11_minimal", "11-minimal"), "12": ("v12_newsmap", "12-news-map"), "13": ("v13_newspaper", "13-newspaper"), "14": ("v14_market", "14-market"), "15": ("v15_block", "15-block"), "16": ("v16_minimal_dark", "16-minimal-dark"), "17": ("v17_light_columns", "17-light-columns")}
 miss = [w for w in ("Regular", "Bold", "Black") if not (R/"fonts"/f"Modam-{w}.ttf").exists()]
 if miss: sys.exit("Missing fonts/Modam-"+", ".join(miss)+".ttf  (licensed font, not stored in this repository)")
 def one(k):
