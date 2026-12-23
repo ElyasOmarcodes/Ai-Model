@@ -2,9 +2,9 @@
 from common import *
 import glass
 ink = NAVY; WT = (248, 251, 255); SC = (.30, .46, .86)                    # paper white, blue-tinted shadow
-sty = lambda **k: {**dict(blur=14, bezel=26, bend=70, tint=WT, a=.60, sat=1.45, shadow=.30, drop=14, sheen=.12, disp=.10, rim=1.2, shc=SC), **k}
-orange = lambda **k: sty(**{**dict(blur=5, bezel=22, bend=40, tint=(255, 132, 0), a=.92, sat=1.2, shadow=.30, drop=8, sheen=.15, shc=(.95, .62, .30)), **k})
-navy = lambda **k: sty(**{**dict(blur=6, bezel=22, bend=40, tint=(18, 52, 128), a=.90, sat=1.2, shadow=.34, drop=9, sheen=.16), **k})
+sty = lambda **k: {**dict(blur=14, bezel=26, bend=70, tint=WT, a=.60, sat=1.45, shadow=.30, drop=14, sheen=.12, disp=.10, rim=1.25, shc=SC, edge=.80, line=.42), **k}
+orange = lambda **k: sty(**{**dict(blur=5, bezel=22, bend=40, tint=(255, 132, 0), a=.92, sat=1.2, shadow=.30, drop=8, sheen=.20, edge=.06, line=.34, linec=(.93, .62, .30), rim=1.5, shc=(.95, .62, .30)), **k})
+navy = lambda **k: sty(**{**dict(blur=6, bezel=22, bend=40, tint=(18, 52, 128), a=.90, sat=1.2, shadow=.34, drop=9, sheen=.20, edge=.12, line=.20, rim=1.5), **k})
 def photo(n):
     import subprocess, sys
     p = HTML/f"bg-{n}.png"

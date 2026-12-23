@@ -8,7 +8,8 @@ def sdf(x, y, s):
 def smin(a, b, k):
     if k <= 0: return np.minimum(a, b)
     h = np.clip(.5+.5*(b-a)/k, 0, 1); return b*(1-h)+a*h-k*h*(1-h)
-def pane(img, shapes, blur=9, bezel=17, bend=34, tint=(255, 255, 255), a=.10, sat=1.35, gain=1.0, shadow=.34, rim=1.0, k=0, drop=16, disp=.05, sheen=.10, shc=(0, 0, 0)):
+def pane(img, shapes, blur=9, bezel=17, bend=34, tint=(255, 255, 255), a=.10, sat=1.35, gain=1.0, shadow=.34, rim=1.0, k=0, drop=16, disp=.05, sheen=.10, shc=(0, 0, 0), edge=0, line=0, linec=(.35, .50, .88)):
+    """edge: how clear the lens border stays (0 = evenly frosted, 1 = no tint at the rim); line: fine shaded contour inside the rim"""
     H, W = img.shape[:2]; m = 80*S//2+bezel*S; x0 = max(0, int(min(s["x"] for s in shapes)*S)-m); y0 = max(0, int(min(s["y"] for s in shapes)*S)-m)
     x1 = min(W, int(max(s["x"]+s["w"] for s in shapes)*S)+m); y1 = min(H, int(max(s["y"]+s["h"] for s in shapes)*S)+m)
     y, x = np.mgrid[y0:y1, x0:x1].astype(np.float32); x += .5; y += .5; d = sdf(x, y, shapes[0])
@@ -24,11 +25,12 @@ def pane(img, shapes, blur=9, bezel=17, bend=34, tint=(255, 255, 255), a=.10, sa
         qx, qy = x-.5-gx*slope*bend*S*f, y-.5-gy*slope*bend*S*f; A = cv2.remap(src[..., c], qx, qy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT); B = cv2.remap(soft[..., c], qx, qy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         w = np.clip(slope*1.6, 0, 1); out[..., c] = A*(1-w)+B*w
     l = out @ np.array([.299, .587, .114], np.float32); out = (l[..., None]+(out-l[..., None])*sat)*gain
-    out = out*(1-a)+np.array(tint, np.float32)*a
+    aa = (a*(1-edge*u**1.3))[..., None]; out = out*(1-aa)+np.array(tint, np.float32)*aa
     # light: key from the top-left, bounce from the bottom-right, thin bright rim + wide soft glow
     ndl = -(gx*.55+gy*.835); key = np.clip(ndl, 0, 1)**1.5; back = np.clip(-ndl, 0, 1)**2.2
-    line = np.exp(-((-d-1.5)/1.35)**2); glow = u**5*np.clip(-d*2, 0, 1)
-    L = rim*(line*(.20+.80*key+.55*back)+glow*(.30*key+.17*back)); ty = (y-shapes[0]["y"]*S)/(shapes[0]["h"]*S); L += sheen*np.clip(1-ty*1.9, 0, 1)**1.6
+    if line: out *= 1-(line*np.exp(-((-d-6.0)/2.6)**2)*(.22+.78*np.clip(-ndl+.30, 0, 1)))[..., None]*(1-np.array(linec, np.float32))
+    hl = np.exp(-((-d-1.7)/(1.35+.55*bool(line)))**2); glow = u**5*np.clip(-d*2, 0, 1)
+    L = rim*(hl*(.20+.80*key+.55*back)+glow*(.30*key+.17*back)); ty = (y-shapes[0]["y"]*S)/(shapes[0]["h"]*S); L += sheen*np.clip(1-ty*1.9, 0, 1)**1.6
     out = out+(255-out)*np.clip(L, 0, 1)[..., None]; out *= (1-.10*np.exp(-((-d-4.5)/2.2)**2)*np.clip(ndl*-1+.3, 0, 1))[..., None]
     img[y0:y1, x0:x1] = roi*(1-cov[..., None])+np.clip(out, 0, 255)*cov[..., None]
 def calm(img, v, white=(249, 251, 255)):
