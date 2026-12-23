@@ -21,6 +21,6 @@ fg = f"""<div class="a" style="right:{X+4}px;top:48px">{logo(300, NAVY, flap=Fal
 <div class="ln" style="top:{Y0-3}px;height:2px;background:#021E4544"></div>{rows}
 <div class="a" style="left:{X+6}px;right:{X+6}px;top:{Y0+10*P+44}px;height:92px;display:flex;align-items:center;justify-content:center"><div {gl("foot")} style="height:100px;border-radius:50px;padding:0 44px;display:flex;align-items:center;gap:22px;direction:ltr;color:{NAVY}"><div style="background:#fff;border-radius:14px;padding:7px">{qr(70, NAVY)}</div><div style="font:700 28px Modam">{SITE}</div><i style="width:2px;height:40px;background:#021E4533"></i><div style="font:400 25px Modam">{HANDLE}</div>{social(25, NAVY, 13)}</div></div>"""
 Wt = (246, 250, 255)
-styles = {"sheet": dict(blur=20, bezel=30, bend=84, tint=Wt, a=.66, sat=1.5, shadow=.16, drop=22, sheen=.12, disp=.10, rim=1.2), "lens": dict(blur=5, bezel=24, bend=40, tint=(255, 134, 0), a=.90, sat=1.3, shadow=.17, drop=9, sheen=.16),
+styles = {"calm": .45, "sheet": dict(blur=20, bezel=30, bend=84, tint=Wt, a=.66, sat=1.5, shadow=.16, drop=22, sheen=.12, disp=.10, rim=1.2), "lens": dict(blur=5, bezel=24, bend=40, tint=(255, 134, 0), a=.90, sat=1.3, shadow=.17, drop=9, sheen=.16),
           "day": dict(blur=8, bezel=26, bend=60, tint=Wt, a=.42, shadow=.15, drop=12, disp=.1, rim=1.2), "foot": dict(blur=10, bezel=26, bend=64, tint=Wt, a=.62, shadow=.15, drop=12, disp=.1, rim=1.2)}
 if __name__ == "__main__": render("2-glass-light", css, bg, fg, styles)

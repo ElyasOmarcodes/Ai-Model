@@ -26,3 +26,7 @@
 - Python: `numpy opencv-python-headless pillow segno`؛ Node: `playwright`
 - د Modam فونټ (Regular, Bold, Black) په `fonts/` کې د `Modam-Regular.ttf`، `Modam-Bold.ttf`، `Modam-Black.ttf` په نومونو. دا تجارتي فونټ دی، نو په دې عامه ریپو کې نشته.
 - بیرغونه: lipis/flag-icons (MIT)
+
+## د شالید رڼا
+
+په روښانه ورژنونو کې د `"calm"` ارزښت (0 تر 1) ټاکي چې شالید څومره سپین وي: لوی عدد = لا سپین.

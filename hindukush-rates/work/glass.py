@@ -31,8 +31,12 @@ def pane(img, shapes, blur=9, bezel=17, bend=34, tint=(255, 255, 255), a=.10, sa
     L = rim*(line*(.20+.80*key+.55*back)+glow*(.30*key+.17*back)); ty = (y-shapes[0]["y"]*S)/(shapes[0]["h"]*S); L += sheen*np.clip(1-ty*1.9, 0, 1)**1.6
     out = out+(255-out)*np.clip(L, 0, 1)[..., None]; out *= (1-.10*np.exp(-((-d-4.5)/2.2)**2)*np.clip(ndl*-1+.3, 0, 1))[..., None]
     img[y0:y1, x0:x1] = roi*(1-cov[..., None])+np.clip(out, 0, 255)*cov[..., None]
+def calm(img, v, white=(249, 251, 255)):
+    """lift the backdrop towards white; dark and saturated areas are lifted the most, so it never competes with the figures"""
+    top = img.max(2, keepdims=True); img = img*(1+.85*(np.maximum(top, 246)/np.maximum(top, 1)-1))      # darks become clean pastels, not grey
+    l = img @ np.array([.299, .587, .114], np.float32)/255; ch = (img.max(2)-img.min(2))/255; k = np.clip(v+(1-v)*(.42*(1-l)+.30*ch), 0, .94)[..., None]; return img*(1-k)+np.array(white, np.float32)*k
 def compose(prefix, out, styles):
-    img = cv2.imread(prefix+"-bg.png")[:, :, ::-1].astype(np.float32); rng = np.random.default_rng(1); img += rng.normal(0, 1.3, img.shape[:2])[..., None]   # dither: no banding
+    img = cv2.imread(prefix+"-bg.png")[:, :, ::-1].astype(np.float32); img = calm(img, styles["calm"]) if "calm" in styles else img; rng = np.random.default_rng(1); img += rng.normal(0, 1.3, img.shape[:2])[..., None]   # dither: no banding
     groups = {}
     for i, s in enumerate(json.load(open(prefix+".json"))): groups.setdefault(s.get("g", f"_{i}"), []).append(s)
     for g in groups.values(): pane(img, g, **styles[g[0].get("s", "row")])

@@ -10,4 +10,4 @@ def row(i, r):
 fg = f"""{brand(280, X+6, 38)}{day(X, 46)}
 <div class="a" {gl("row")} style="left:{X}px;right:{X}px;top:332px;height:70px;border-radius:35px;text-align:center;color:{NAVY};font:900 36px/61px Modam">{TITLE}</div>{hd(X, SW, "پلور")}{hd(X+SW+8, BW, "پېر")}{hd(X+SW+BW+36, 86, "اندازه")}<div class="a" style="right:{X+H+31}px;top:{Y0-50}px;font:700 26px/44px Modam;color:{NAVY}">اسعار</div>
 {"".join(row(i, r) for i, r in enumerate(RATES))}{foot(18, 80)}"""
-if __name__ == "__main__": render("6-light-peaks", "", photo("peaks"), fg, {"row": sty(blur=9, bezel=21, bend=56, a=.62, k=26, drop=8), "sell": orange(), "day": sty(a=.45), "foot": sty(a=.62)})
+if __name__ == "__main__": render("6-light-peaks", "", photo("peaks"), fg, {"calm": 0.5, "row": sty(blur=9, bezel=21, bend=56, a=.62, k=26, drop=8), "sell": orange(), "day": sty(a=.45), "foot": sty(a=.62)})
