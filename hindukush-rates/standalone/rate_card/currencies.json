@@ -1,0 +1,12 @@
+[
+  {"code": "USD", "flag": "us", "name": "امریکایي ډالر", "qty": "1"},
+  {"code": "EUR", "flag": "eu", "name": "اروپایي یورو", "qty": "1"},
+  {"code": "GBP", "flag": "gb", "name": "انګلیسي پوند", "qty": "1"},
+  {"code": "CNY", "flag": "cn", "name": "چیني یوان", "qty": "1"},
+  {"code": "SAR", "flag": "sa", "name": "سعودي ریال", "qty": "1"},
+  {"code": "AED", "flag": "ae", "name": "عربي درهم", "qty": "1"},
+  {"code": "CHF", "flag": "ch", "name": "سویسي فرانک", "qty": "1"},
+  {"code": "IRT", "flag": "ir", "name": "ایراني تومان", "qty": "1000"},
+  {"code": "INR", "flag": "in", "name": "هندي کالدارې", "qty": "1000"},
+  {"code": "PKR", "flag": "pk", "name": "پاکستانۍ کالدارې", "qty": "1000"}
+]
