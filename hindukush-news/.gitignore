@@ -1,0 +1,6 @@
+*.ttf
+*.otf
+*.zip
+__pycache__/
+output/
+photos/

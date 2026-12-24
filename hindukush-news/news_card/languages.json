@@ -1,0 +1,27 @@
+{
+  "ps": {
+    "dir": "rtl",
+    "site": "hindukushpa.com",
+    "handle": "@hindukush_o",
+    "regions": {"afghanistan": "افغانستان", "middle_east": "منځنی ختیځ", "asia": "اسیا", "europe": "اروپا", "africa": "افریقا", "america": "امریکا", "world": "نړۍ"},
+    "tied_to_next": ["د", "په", "له", "تر", "پر", "یو", "یوه", "هر", "هره", "نه", "نۀ", "به", "دې", "دغه", "او", "ډېر", "ډېره"],
+    "tied_to_last": ["کې", "کښې", "ته", "څخه", "لپاره", "سره", "باندې", "پورې", "وروسته", "شوی", "شوي", "شوې", "شو", "شول", "شوه", "دی", "ده", "دي", "کړ", "کړه", "کړل", "کړې", "کړی", "کړي", "کوي", "کېږي", "ولګاوه", "وکړ", "وکړه"],
+    "countries": {"AFG": "افغانستان", "PAK": "پاکستان", "IRN": "ایران", "TJK": "تاجکستان", "UZB": "ازبکستان", "TKM": "ترکمنستان", "KAZ": "قزاقستان", "KGZ": "قرغزستان", "CHN": "چین", "IND": "هند", "RUS": "روسیه", "UKR": "اوکراین", "TUR": "ترکیه", "SYR": "سوریه", "IRQ": "عراق", "LBN": "لبنان", "JOR": "اردن", "PSX": "فلسطین", "SAU": "سعودي عربستان", "ARE": "متحده عربي امارات", "QAT": "قطر", "KWT": "کویت", "BHR": "بحرین", "OMN": "عمان", "YEM": "یمن", "EGY": "مصر", "LBY": "لیبیا", "SDN": "سوډان", "USA": "امریکا", "GBR": "بریتانیا", "FRA": "فرانسه", "DEU": "جرمني", "JPN": "جاپان"}
+  },
+  "fa": {
+    "dir": "rtl",
+    "site": "hindokosh.com",
+    "handle": "@s_hindokosh",
+    "regions": {"afghanistan": "افغانستان", "middle_east": "خاور میانه", "asia": "آسیا", "europe": "اروپا", "africa": "افریقا", "america": "امریکا", "world": "جهان"},
+    "tied_to_next": ["به", "از", "در", "با", "بر", "برای", "و", "یا", "تا", "که", "این", "آن", "هر", "یک", "بین", "طریق"],
+    "tied_to_last": ["را", "است", "شد", "شده", "شدند", "کرد", "کردند", "کرده", "می‌شود", "می‌کند", "بود", "دارد"]
+  },
+  "en": {
+    "dir": "ltr",
+    "site": "hindokoshen.com",
+    "handle": "@v_hindokosh",
+    "regions": {"afghanistan": "Afghanistan", "middle_east": "Middle East", "asia": "Asia", "europe": "Europe", "africa": "Africa", "america": "America", "world": "World"},
+    "tied_to_next": ["a", "an", "the", "of", "in", "on", "at", "to", "for", "by", "and", "or", "with", "from", "as", "into", "over", "after", "before", "its", "his", "their"],
+    "tied_to_last": []
+  }
+}
