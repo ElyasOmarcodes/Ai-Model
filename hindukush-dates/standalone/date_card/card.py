@@ -24,7 +24,7 @@ PLACE = """() => {
     return [(a-P)/K, (wide-(b-P))/K]; };
   document.querySelectorAll('[data-fit]').forEach(e => {     // long names are set smaller instead of spilling over
     let size = parseFloat(getComputedStyle(e).fontSize);
-    while (e.getBoundingClientRect().width > +e.dataset.fit && size > 12) e.style.fontSize = (size -= .5)+'px'; });
+    while (e.getComputedTextLength() > +e.dataset.fit && size > 12) e.style.fontSize = (size -= .5)+'px'; });
   document.querySelectorAll('[data-ink]').forEach(e => {     // the middle of the shape, not of its box
     const [l, r] = bearings(e); e.style.transform = `translateX(${(r-l)/2}px)`; });
   document.querySelectorAll('[data-word]').forEach(e => {    // a weekday fills its measure exactly from edge to edge

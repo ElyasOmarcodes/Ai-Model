@@ -30,6 +30,11 @@ def svg(inner):
     return f'<svg class="a" width="1080" height="1080" viewBox="0 0 1080 1080" style="left:0;top:0">{inner}</svg>'
 
 
+def scaled(inner, k, x, y):
+    """layers drawn k times as large; the point (x, y) stays where it is"""
+    return f'<div class="a" style="left:0;top:0;width:1080px;height:1080px;transform-origin:{x}px {y}px;transform:scale({k:.6f})">{inner}</div>'
+
+
 def rect(x, y, w, h, fill, r=0, extra=""):
     return f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{r:g}" fill="{fill}" {extra}/>'
 
@@ -326,13 +331,14 @@ def head(day, y=44, base=174, w=236):
                       f'{rule("90deg")}{ticks(1)}{name}{ticks(-1)}{rule("270deg")}</div>')
 
 
-def foot(day, y=1036):
-    """site | handle | icons, always left to right, around the height y"""
+def foot(day, y=1036, k=1):
+    """site | handle | icons, always left to right, around the height y, k times as large"""
     def chip(icon):
         return (f'<span style="width:38px;height:38px;border-radius:11px;background:#16377C;display:grid;place-items:center">'
                 f'<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff">{icon}</svg></span>')
     globe = '<g fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20"/></g>'
-    return (f'<div class="a" style="left:0;width:1080px;top:{y-30}px;height:60px;display:flex;justify-content:center;align-items:center;gap:20px;direction:ltr;color:#fff;white-space:nowrap">'
+    small = "" if k == 1 else f"transform:scale({k});"
+    return (f'<div class="a" style="{small}left:0;width:1080px;top:{y-30}px;height:60px;display:flex;justify-content:center;align-items:center;gap:20px;direction:ltr;color:#fff;white-space:nowrap">'
             f'<span style="display:flex;align-items:center;gap:14px;font:700 26px/1 Modam">{chip(globe)}{day.t["site"]}</span>'
             f'<i style="width:3px;height:30px;background:{AMBER};transform:skewX(-23deg)"></i>'
             f'<span style="display:flex;align-items:center;gap:8px;font:400 24px/1 Modam"><span style="margin-right:8px">{day.t["handle"]}</span>{"".join(chip(path(d, WHITE)) for d in SOCIAL.values())}</span></div>')

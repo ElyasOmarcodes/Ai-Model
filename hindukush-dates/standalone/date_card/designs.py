@@ -5,11 +5,17 @@ peaks    the peaks of the Hindu Kush, drawn with the banner of the logo"""
 from math import cos, radians
 
 from .draw import (AMBER, GOLD, MIDDLE, NAVY, ORANGE, PALE, SLOPE, STROKE, TAB, WHITE, badge, banner, clip, contour, dot, earth, foot, fringe, grad, ground,
-                   halves, head, label, letters, line, month_bar, moon, path, rect, ribbon, shadow, slanted, snap, sun, svg, txt, week_bar,
+                   halves, head, label, letters, line, month_bar, moon, path, rect, ribbon, scaled, shadow, slanted, snap, sun, svg, txt, week_bar,
                    week_edge, word)
 
 KINDS = ("solar", "lunar", "greg")                          # in reading order
 CLOTH_MAP = ("#FFC54A", "#FFD070", 1.2, 'opacity=".5"')     # contour lines on amber
+SOFT = 'opacity=".2"'                                    # the same, quieter: for the cloth of the stroke card
+
+
+# size of the weekday with its three banners on the stroke card. 27 px is the thickness of the stroke, so n/27 keeps it a whole
+# number of pixels: 20/27 is smaller, 24/27 larger
+STROKE_SIZE = 22/27
 
 
 # ------------------------------------------------------------------------------------------------ 1
@@ -29,8 +35,8 @@ def stroke(day):
     s += grad("side", (0, "#2C55BE", 0), (.35, "#2C55BE", .12), (1, "#2C55BE", .62), box=low)
     s += grad("side_edge", (0, "#6F97F0", 0), (.3, "#6F97F0", .1), (1, "#6F97F0", 1), box=low)
     s += grad("to_right", (0, NAVY, 0), (1, NAVY, .55), to=(1, 0))+grad("to_left", (0, NAVY, .55), (1, NAVY, 0), to=(1, 0))+"</defs>"
-    s += ground([(208, 624, 250, 300), (872, 624, 250, 300), (540, 90, 330, 130)],
-                quiet=("#05234D", "#072853"), inside=("#092D62", "#0B336C"), fill="#03224B")
+    back = ground([(270, 572, 205, 245), (810, 572, 205, 245), (540, 80, 300, 110)],
+                  quiet=("#05234D", "#072853"), inside=("#092D62", "#0B336C"), fill="#03224B")
 
     # two quiet banners that only show towards their lower edge
     for x, kind in zip(day.cols((left, right)), ("solar", "greg")):
@@ -44,7 +50,7 @@ def stroke(day):
     cloth = ribbon(a, top-4, w, end-top+4)
     s += clip("cl", path(cloth, "#000"))
     s += f'<g filter="url(#sh)">{path(ribbon(a, y, w, end-y+13), WHITE)}</g><g filter="url(#sl)">{path(cloth, "url(#cloth)")}</g>'
-    s += f'<g clip-path="url(#cl)">{contour("#FFC54A", "#FFD070", 1.2, 'opacity=".2"')}{rect(a, top-4, w, thick+7, "url(#hem)")}{rect(a, y+3, w, 17, "url(#fold)")}</g>'
+    s += f'<g clip-path="url(#cl)">{contour(*CLOTH_MAP[:3], SOFT)}{rect(a, top-4, w, thick+7, "url(#hem)")}{rect(a, y+3, w, 17, "url(#fold)")}</g>'
     s += line(f"M{a} {y+14}H{b}", "#7A3500", 2, 'stroke-dasharray="9 6" opacity=".8"')
     s += fringe(day, "lunar", a, y, w, end-y+13, GOLD, "#8FA6DC99", WHITE)
 
@@ -59,9 +65,10 @@ def stroke(day):
             labels += label(x, y+94, i["label"], small, AMBER, badge(day, kind, back="#12336F"), 46)
         front += txt(x, y+290, i["day"], 236 if main else 210, ink, fit=262 if main else 230)
         front += txt(x, y+370, i["month"], 55 if day.rtl else 45, ink, fit=room)+txt(x, y+434, i["year"], 43, ink, 700)
-    front += badge(day, "lunar", a+58, 848, 40)+week_edge(day)
+    front += badge(day, "lunar", a+58, 848, 40)
     name = halves(day, x0, a, b, x1, y, size) if day.rtl else word(day, x0, x1, top-24, 118)
-    return svg(s)+head(day, y=50, base=None, w=290)+name+svg(front)+labels+foot(day, 1034)
+    group = scaled(svg(s)+name+svg(front)+labels, STROKE_SIZE, 540, 341)
+    return svg(back+week_edge(day, 7))+head(day, y=42, base=None, w=226)+group+foot(day, 1022, .86)
 
 
 # ------------------------------------------------------------------------------------------------ 2
