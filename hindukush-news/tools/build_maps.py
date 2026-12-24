@@ -4,21 +4,22 @@
 
 Needs ne_10m_admin_0_countries, ne_50m_admin_0_countries, ne_10m_admin_0_disputed_areas, ne_10m_admin_1_states_provinces and
 ne_10m_populated_places_simple (.geojson) and the Python package shapely.
-Every shape is kept in degrees, longitude and latitude; news_card/maps.py projects it."""
+Every shape is kept in degrees, longitude and latitude; news_card/maps.py projects it.
+Natural Earth draws who holds a piece of land today. Where the United Nations see it differently, the maps follow them: see main()."""
 import json
 import sys
 from pathlib import Path
 
 from shapely import make_valid
-from shapely.geometry import MultiPolygon, Point, box, shape
-from shapely.ops import unary_union
+from shapely.geometry import MultiPolygon, Point, Polygon, box, shape
+from shapely.ops import nearest_points, unary_union
 
 SOURCE, OUT = Path(sys.argv[1]), Path(__file__).resolve().parents[1]/"news_card"/"assets"/"maps.json"
 MIDDLE_EAST = "TUR SYR LBN ISR PSX JOR IRQ IRN KWT SAU BHR QAT ARE OMN YEM EGY CYP CYN".split()
 
 # the land around each region, for maps that show it among its neighbours: boxes (lon, lat, lon, lat) larger than those maps, detail, least island
-AROUND = {"afghanistan": ([(35, 5, 105, 62)], .02, .01), "middle_east": ([(-8, -20, 105, 68)], .06, .06), "asia": ([(-15, -48, 180, 84), (-180, -48, -135, 84)], .18, .8),
-          "europe": ([(-65, 5, 110, 84)], .12, .4), "africa": ([(-75, -72, 105, 72)], .18, .8), "america": ([(-180, -84, 25, 84), (140, -84, 180, 84)], .26, 2)}
+AROUND = {"afghanistan": ([(35, 5, 105, 62)], .02, .01), "middle_east": ([(-20, -35, 118, 76)], .06, .06), "asia": ([(-15, -48, 180, 84), (-180, -48, -135, 84)], .18, .8),
+          "europe": ([(-75, -32, 122, 84)], .12, .4), "africa": ([(-75, -72, 105, 72)], .18, .8), "america": ([(-180, -84, -12, 84), (160, 50, 180, 84)], .26, 2)}
 
 # the provinces of Afghanistan by the place of their centre: Pashto, Persian, English
 PROVINCES = [
@@ -36,8 +37,8 @@ PROVINCES = [
     ("نورستان", "نورستان", "Nuristan", 70.92, 35.42)]
 
 
-def read(name):
-    return [(f["properties"], make_valid(shape(f["geometry"]))) for f in json.loads((SOURCE/f"{name}.geojson").read_text(encoding="utf-8"))["features"]]
+def read(name, keep=lambda p: True):
+    return [(f["properties"], make_valid(shape(f["geometry"]))) for f in json.loads((SOURCE/f"{name}.geojson").read_text(encoding="utf-8"))["features"] if keep(f["properties"])]
 
 
 def rings(geometry, detail, least=0):
@@ -55,14 +56,27 @@ def rings(geometry, detail, least=0):
 
 
 def main():
-    fine, coarse = read("ne_10m_admin_0_countries"), read("ne_50m_admin_0_countries")
-    by = {p["ADM0_A3"]: g for p, g in coarse}
-    land = lambda test: unary_union([g.buffer(.02) for p, g in coarse if test(p)]).buffer(-.02)
-    russia = by["RUS"]
+    fine = read("ne_10m_admin_0_countries", lambda p: p["CONTINENT"] in ("Asia", "Europe", "Africa"))
+    facts = {p["ADM0_A3"]: (p, g) for p, g in read("ne_50m_admin_0_countries", lambda p: p["ADM0_A3"] != "ATA")}
+    argued = read("ne_10m_admin_0_disputed_areas")
+    for held_by, owner, names, inside in (("RUS", "UKR", ["Crimea"], (34.1, 45.2)), ("ISR", "SYR", ["Golan Heights", "UNDOF Zone"], (35.78, 33.0)),
+                                          ("MAR", "SAH", ["Morocco"], (-13, 27.1)), ("SOL", "SOM", None, (44.06, 9.56)), ("CYN", "CYP", ["Cyprus U.N. Buffer Zone"], (33.3, 35.3))):
+        piece = unary_union([g.buffer(.02) for p, g in argued if p["NAME"] in (names or [])]+([] if held_by in ("RUS", "ISR", "MAR") else [facts[held_by][1].buffer(.02)]))
+        facts[owner] = facts[owner][0], facts[owner][1].union(piece).buffer(.03).buffer(-.03)
+        if held_by in ("RUS", "ISR", "MAR"):
+            facts[held_by] = facts[held_by][0], facts[held_by][1].difference(facts[owner][1])
+        else:
+            del facts[held_by]
+        if not facts[owner][1].contains(Point(inside)):
+            raise SystemExit(f"{owner}: {inside} is missing")
+    by = {code: g for code, (p, g) in facts.items()}
+    land = lambda test: unary_union([g.buffer(.02) for p, g in facts.values() if test(p)]).buffer(-.02)
     of = lambda *names: lambda p: p["CONTINENT"] in names
 
     afghanistan = next(g for p, g in fine if p["ADM0_A3"] == "AFG")
-    parts = [g for p, g in read("ne_10m_admin_1_states_provinces") if p["adm0_a3"] == "AFG"]
+    states = read("ne_10m_admin_1_states_provinces", lambda p: p["adm0_a3"] in ("AFG", "RUS"))
+    parts = [g for p, g in states if p["adm0_a3"] == "AFG"]
+    west = unary_union([g.buffer(.05) for p, g in states if p["adm0_a3"] == "RUS" and 0 < g.representative_point().x < 60])     # Russia up to the Urals
     provinces = []
     for ps, fa, en, x, y in PROVINCES:
         home = [g for g in parts if g.contains(Point(x, y))]
@@ -72,32 +86,33 @@ def main():
     if len(parts) != 34 or len({str(p["shape"][0][:6]) for p in provinces}) != 34:
         raise SystemExit("the provinces do not match")
 
-    # Natural Earth draws who holds a piece of land today. The Golan belongs to Syria under international law and is added to it
-    golan = unary_union([g for p, g in read("ne_10m_admin_0_disputed_areas") if p["NAME"] in ("Golan Heights", "UNDOF Zone")])
-    syria = by["SYR"].union(golan).buffer(.03).buffer(-.03)
-    if not syria.contains(Point(35.78, 33.0)):
-        raise SystemExit("the Golan is missing")
-    by["SYR"] = syria
+    europe = land(lambda p: p["CONTINENT"] == "Europe" and p["ADM0_A3"] != "RUS").union(by["RUS"].intersection(west)).buffer(.03).buffer(-.03)
+    europe = unary_union([g for g in europe.geoms if box(-25, 34, 70, 71.3).contains(g.centroid)])
     regions = {
         "afghanistan": rings(afghanistan, .01),
         "middle_east": rings(land(lambda p: p["ADM0_A3"] in MIDDLE_EAST), .05, .12),
-        "asia": rings(unary_union([land(of("Asia")), russia.intersection(box(60, 40, 180, 82))]).buffer(.03).buffer(-.03), .16, 1.5),
-        "europe": rings(land(lambda p: p["CONTINENT"] == "Europe" and p["ADM0_A3"] != "RUS").union(russia.intersection(box(18, 40, 60, 72))).buffer(.02).buffer(-.02)
-                        .intersection(box(-25, 34, 60, 72)), .1, .8),
+        "asia": rings(unary_union([land(of("Asia")), by["RUS"].difference(west).intersection(box(50, 40, 180, 82).union(box(-180, 60, -165, 82)))]).buffer(.03).buffer(-.03), .16, 1.5),
+        "europe": rings(europe, .1, .8),
         "africa": rings(land(of("Africa")), .14, 1.2),
-        "america": rings(land(of("North America", "South America")).intersection(box(-170, -57, -30, 84)), .22, 4),
-        "world": rings(land(lambda p: p["CONTINENT"] != "Antarctica").intersection(box(-180, -57, 180, 78)), .5, 9)}
-    around = {}
+        "america": rings(land(lambda p: p["CONTINENT"] in ("North America", "South America") and p["ADM0_A3"] != "GRL").intersection(box(-170, -57, -30, 84)), .22, 4),
+        "world": rings(land(lambda p: p["CONTINENT"] != "Antarctica").intersection(box(-180, -57, 180, 84)), .5, 9)}
+    around = {}                                             # beside every region: the outline of all land that is seen there, and the countries it belongs to
     for region, (boxes, detail, least) in AROUND.items():
         window = unary_union([box(*b) for b in boxes])
-        around[region] = rings(unary_union([g.buffer(.01) for p, g in (fine if region == "afghanistan" else coarse) if g.intersects(window)]).buffer(-.01).intersection(window), detail, least)
+        near = {c: g for c, g in by.items() if g.intersects(window) and (region != "america" or facts[c][0]["CONTINENT"] not in ("Africa", "Europe") or c in ("ISL", "RUS"))}
+        shapes = [g for p, g in fine if g.intersects(window)] if region == "afghanistan" else near.values()
+        around[region] = {"shape": rings(unary_union([g.buffer(.01) for g in shapes]).buffer(-.01).intersection(window), detail, least), "countries": sorted(near)}
     capitals = {p["adm0_a3"]: [round(g.x, 2), round(g.y, 2)] for p, g in read("ne_10m_populated_places_simple") if p["adm0cap"] == 1}
     capitals["PSX"] = [35.20, 31.90]
     countries = {}
-    for code, name in ((p["ADM0_A3"], [p["NAME_EN"], p["NAME_FA"]]) for p, g in coarse if p["ADM0_A3"] != "ATA"):
-        middle = by[code].representative_point()
-        countries[code] = {"name": name, "at": capitals.get(code, [round(middle.x, 2), round(middle.y, 2)]), "shape": rings(by[code], .05, .02)}
-    OUT.write_text(json.dumps({"regions": regions, "land": around, "provinces": provinces, "countries": countries}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for code, (p, g) in facts.items():
+        middle, r = g.representative_point(), rings(g, .05, .02)
+        at, drawn = capitals.get(code, [round(middle.x, 2), round(middle.y, 2)]), unary_union([make_valid(Polygon(list(zip(r[i][::2], r[i][1::2])))) for i in range(len(r))])
+        if not drawn.contains(Point(at)):                   # a capital on the coast: the pin has to stand on the land of its own country as it is drawn
+            inner = next(v for v in (drawn.buffer(-d) for d in (.06, .02, .005, 0)) if not v.is_empty)
+            at = [round(v, 3) for v in nearest_points(inner, Point(at))[0].coords[0]]
+        countries[code] = {"name": [p["NAME_EN"], p["NAME_FA"]], "at": at, "shape": r}
+    OUT.write_text(json.dumps({"regions": regions, "around": around, "provinces": provinces, "countries": countries}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(OUT.stat().st_size//1024, "KB", {k: sum(map(len, v))//2 for k, v in regions.items()}, sum(sum(map(len, c["shape"]))//2 for c in countries.values()))
 
 

@@ -1,210 +1,110 @@
 """The news cards. Every photo can be put in as it is: nothing is cut out of it by hand or by machine.
-plate    the plate of the date card: headline on royal blue with an amber edge, the source on an amber label
-card     a white card lying on the photo, like the card of a place on a map
-ridge    the photo sinks into the mountains of the Hindu Kush, layer by layer
-relief   the real mountains of the region as a model, the place of the news in amber
-ribbon   the place hangs from the upper edge on a blue cloth, beside the banner of the logo
-border   an amber frame out of which the banner of the logo grows
-frame    a framed photo, the source on its edge; on navy (frame) or on a light ground (day)
-strips   every line of the headline on its own strip; the photo stays as bright as it is (strips, strips-day)"""
-from html import escape
-
+plate    a royal blue plate with an amber edge; the source on an amber label; the map grows out of the plate
+card     a white card lying on the photo, with the map as a picture of its own"""
 import numpy as np
 
-from .draw import (AMBER, BLUE, DEEP, FIRE, GOLD, NAVY, ORANGE, PALER, SHEET, SOFT, WHITE, clip, column, contour, dot, foot, grad, ground, headline, label, line,
-                   logo, path, pin, rect, shadow, skyline, source, svg, tag, terrain, txt)
-from .maps import Map
-from .photo import bgr, ease, mix, picture, soft
+from .draw import (AMBER, CLEAR, FIRE, FOG, GOLD, MIST, NAVY, ORANGE, ROYAL, WHITE, clip, column, contour, dot, foot, grad, headline, line, logo, mask, path, pin,
+                   rect, shadow, source, svg, tag, terrain, txt)
+from .maps import DATA, Map
+from .photo import bgr, ease, mix, picture
 
-BASE, FOOT = 966, 1030                                      # where the headline ends, where the addresses stand
-INK, STRONG = "#0B2A5C", "#E56F00"                          # on a light ground: chips and quiet texts, the key phrase
-
-
-# ------------------------------------------------------------------------------------------------ parts of several designs
-def land(n, m, colours=BLUE, place=FIRE, rim="#9DBBFF", name="g", inner=None):
-    """the relief of a map with the province or country of the news in another colour"""
-    s = terrain(m, colours, name, scale=n.pic.scale)
-    if inner and n.region == "afghanistan":
-        s += line(m.parts(), inner, .9, 'stroke-linejoin="round" opacity=".55"')
-    if n.at and (part := m.part(n.at)):
-        s += terrain(m, place, name+"p", part, n.pic.scale)
-    return s+(line(m.path(), rim, 1.2, 'stroke-linejoin="round" opacity=".8"') if rim else "")
+INK, STRONG = "#0B2A5C", "#E56F00"                          # on the white card: the tiles of the icons, the key phrase
 
 
-def region(n, h, ink=WHITE, sub=AMBER, size=27, gap=15, day=False, name="rg", extra=""):
-    """the map of the region, h high, with its pin; beside it the name of the region and of the place"""
-    tall = h*.5
-    m = Map(n.region, 0, 0, 900, h, n.at, tall)
-    ends = [m.box[0], m.box[0]+m.box[2]]+([m.at(*n.at)[0]-.35*tall, m.at(*n.at)[0]+.35*tall] if n.at else [])
-    m.dx, w = m.dx-min(ends), max(ends)-min(ends)
-    s = land(n, m, DEEP if day else BLUE, rim=None if day else "#9DBBFF", name=name)
-    s += pin(*m.at(*n.at), tall, NAVY if day else WHITE, WHITE if day else NAVY) if n.at else ""
-    under = f'<div style="font:400 {size*.84:.1f}px/1 Modam;margin-top:{size*.3:.1f}px;color:{sub}">{escape(n.spot)}</div>' if n.spot else ""
-    return (f'<div style="flex:none;display:flex;align-items:center;gap:{gap}px;direction:ltr;color:{ink};white-space:nowrap;{extra}">'
-            f'<svg width="{w:.1f}" height="{h}" viewBox="0 0 {w:.1f} {h}" style="overflow:visible;flex:none">{s}</svg>'
-            f'<div style="direction:{n.t["dir"]}"><div style="font:700 {size}px/1 Modam">{escape(n.area)}</div>{under}</div></div>')
-
-
-def spot(n, x, y, h, **look):
-    """such a map at a fixed place; x = its left edge, y = its upper edge"""
-    return f'<div class="a" style="left:{x}px;top:{y}px">{region(n, h, **look)}</div>'
-
-
-def place(n, x, y, day=False):
-    """region and place on a label of their own"""
-    return (f'<div class="a" style="left:{x}px;top:{y}px;height:76px;padding:0 24px 0 13px;display:flex;align-items:center;border-radius:18px;background:{WHITE if day else NAVY};'
-            f'box-shadow:0 8px 18px rgba(0,10,32,.3){"" if day else ",inset 0 0 0 1.5px rgba(143,178,255,.3)"}">{region(n, 58, NAVY if day else WHITE, "#B65A00" if day else AMBER, 24, 13, day)}</div>')
-
-
-def titles(n, x=56, w=968, base=BASE, beside=False):
-    """source and headline, ending at the height base; beside: the map of the region stands at the other end of the line of the source"""
-    first = source(n, 29)
-    if beside:
-        first = (f'<div style="width:100%;height:{29*1.42:.1f}px;display:flex;align-items:center;justify-content:space-between;gap:34px">{first}'
-                 f'{region(n, 80, size=25, extra="transform:translateY(-9px);")}</div>')
-    return column(n, x, base-n.tall, w, first, headline(n, 300, 50, 36))
-
-
-def words(n, x, y, w, size=48, **how):
-    """the headline alone, from the height y down"""
-    return column(n, x, y, w, headline(n, 250, size, 34, **how))
-
-
-def photo(n, top, begin=190, end=60, deep=.97, blue=True, mid=(.48, .52)):
-    """The whole photo over the upper part of the card, down to the texts, which begin at the height top. Below it grows blue and then navy.
-    begin, end: the navy starts that much above and is complete that much below top; mid: where the part that matters should stand"""
-    p = n.pic
-    a = p.lay(0, 0, 1080, max(top-30, min(1080*p.h/p.w, top+120)), mid)
+def scene(n, top, mid=(.48, .52)):
+    """The photo behind a card whose upper edge stands at the height top: sharp down to there; beside and below the card it sinks into navy"""
+    p, s = n.pic, n.pic.scale
+    a = p.lay(0, 0, 1080, max(top-10, min(1080*p.h/p.w, top+130)), mid)
     x, y = p.grid()
-    behind = a[round(50*p.scale):round(110*p.scale), round(850*p.scale):round(990*p.scale)]  # the brighter it is there, the deeper the blue behind the logo
-    a = mix(a, a*bgr("#2A529C"), ease(600-np.hypot((x-1080)*.8, y*1.5), 0, 580)*float(np.clip((np.percentile(behind, 80)-.22)*1.7, 0, .88)))
-    a = mix(a, soft(a, 14*p.scale), ease(y, top-90, top+60))
-    if blue:                                                # the photo turns blue before it ends, so that no other colour is left in the shade
-        t = ease(y, top-begin-190, top)*.85
-        a = mix(a, a*bgr("#7E9FE2"), t)
-        a = mix(a, a.mean(2, keepdims=True)*bgr("#93B4FF"), t*t)
-    return mix(a, np.broadcast_to(bgr(NAVY), a.shape), ease(y, top-begin, top+end)*deep)
+    bright = float(np.clip((np.percentile(a[round(40*s):round(115*s), round(850*s):round(1020*s)].mean(2), 75)-.2)*1.5, 0, .8))
+    k = round(330*s)                                        # the shade behind the logo, the deeper the brighter it is there
+    a[:k] = mix(a[:k], a[:k]*bgr("#3A5690"), ease(1-np.hypot((x-965)/640, (y[:k]+10)/330), 0, 1)*bright)
+    a[:k] = mix(a[:k], a[:k]*bgr("#8E9FC8"), (1-ease(y[:k], 0, 230))*.35)
+    k = round((top-180)*s)                                  # the photo turns blue before it ends, so that no other colour is left in the shade
+    y, b = y[k:], a[k:]
+    t = ease(y, top-180, top+40)*.8
+    b = mix(b, b*bgr("#7E9FE2"), t)
+    b = mix(b, b.mean(2, keepdims=True)*bgr("#93B4FF"), t*t)
+    a[k:] = mix(b, bgr(NAVY), ease(y, top-50, top+150)*.985)
+    return a
 
 
-def quiet(top, much=1.0):
-    """the contour lines of the mountains, coming up softly below the height top"""
-    return (f'<defs><linearGradient id="qg" gradientUnits="userSpaceOnUse" x1="0" y1="{top}" x2="0" y2="{top+170}"><stop offset="0" stop-color="#000"/>'
-            f'<stop offset="1" stop-color="#fff"/></linearGradient><mask id="qm" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1080">'
-            f'{rect(0, 0, 1080, 1080, "url(#qg)")}</mask></defs><g mask="url(#qm)" opacity="{much}">{contour("#0A2C5F", "#0C3168", 1)}</g>')
+def locator(n, m, win, look, r=0, veil=""):
+    """The region among its neighbours, raised like a model, the place of the news in amber.
+    win: the window x, y, w, h it fills, r: its round corners; look: the colours of the neighbours, the region, the borders, the provinces, the rim, and its shadow;
+    veil: the name of a mask for the neighbours alone"""
+    around, main, border, inner, rim, lift = look
+    s = f'<defs>{clip("gw", rect(*win, "#000", r))}{shadow("gs", 3, 5, lift)}{clip("gr", path(m.path(), "#000"))}</defs><g clip-path="url(#gw)">'
+    borders = m.borders(*win)
+    if n.region in DATA["around"]:
+        near = terrain(m, around, "ga", win, DATA["around"][n.region]["shape"], n.pic.scale, 1.1)+line(borders, border, .9, 'stroke-linejoin="round"')
+        s += f'<g mask="url(#{veil})">{near}</g>' if veil else near
+    s += f'<g filter="url(#gs)">{path(m.path(), main[1])}</g>'+terrain(m, main, "gm", win, scale=n.pic.scale)
+    s += f'<g clip-path="url(#gr)">{line(m.parts() or borders, inner, .8, """stroke-linejoin="round" """)}</g>'+line(m.path(), rim, 1.5, 'stroke-linejoin="round"')
+    if m.part:
+        fire = terrain(m, FIRE, "gp", win, m.part, n.pic.scale)+line(m.path(m.part), rim, 1.3, 'stroke-linejoin="round"')
+        s += f'<g clip-path="url(#gr)">{fire}</g>{line(m.path(), rim, 1.5)}' if m.beyond() else fire
+    return s+"</g>"
+
+
+def names(n, x, y, w, first, second):
+    """the place of the news and below it the region; without a place the region alone. y: the baseline of the last line"""
+    if not n.spot:
+        return txt(x, y-6, n.area, 27, second, 700, fit=w)
+    return txt(x, y-31, n.spot, 27, first, 700, fit=w)+txt(x, y, n.area, 20, second, 400, fit=w)
+
+
+def quiet(top, much):
+    """the contour lines of the mountains on the navy ground, coming up softly below the height top"""
+    return (f'<defs>{grad("qg", "#000", "#fff", box=(0, top, 0, top+170))}{mask("qm", rect(0, 0, 1080, 1080, "url(#qg)"))}</defs>'
+            f'<g mask="url(#qm)" opacity="{much}">{contour("#0A2C5F", "#0C3168", 1)}</g>')
 
 
 # ------------------------------------------------------------------------------------------------ 1
 def plate(n):
-    x0, w, tile = 44, 992, 196
-    h = max(n.tall, 128)+66+44
+    x0, w, tile, r = 44, 992, 244, 30
+    body = max(n.tall, 158)                                 # the map needs so much, even if the headline is short
+    h = 66+body+max(n.low+24, 40)
     y0 = 1080-108-h
-    tx, tw = n.flip(x0+tile+62, w-tile-62-36), w-tile-62-36
-    mx = n.flip(x0+26, tile)
-    s = f'<defs>{shadow("p1", 16, 22, .5)}{grad("p2", ORANGE, GOLD, to=(1, 0))}{grad("p3", "#2450B4", "#14307A")}{grad("p4", (0, "#8FB2FF", .75), (.3, "#8FB2FF", .1), (1, "#8FB2FF", 0))}'
-    s += clip("p5", rect(x0, y0, w, h, "#000", 30))+"</defs>"
-    s += f'<g filter="url(#p1)">{rect(x0, y0+9, w, h, "url(#p2)", 30)}</g>{rect(x0, y0, w, h, "url(#p3)", 30)}'
-    s += f'<g clip-path="url(#p5)">{contour("#3A68CE", "#3F6FD6", 1.1, """opacity=".32" """)}</g>'
-    s += rect(x0+.75, y0+.75, w-1.5, h-1.5, "none", 29.4, 'stroke="url(#p4)" stroke-width="1.5"')
-    m = Map(n.region, mx, y0+22, tile, h-44-(66 if n.spot else 40), n.at, 50)
-    s += land(n, m, SOFT, rim=None)
-    s += pin(*m.at(*n.at), 50, WHITE, NAVY) if n.at else ""
-    s += txt(mx+tile/2, y0+h-(55 if n.spot else 30), n.area, 25, WHITE, 700, fit=tile)+(txt(mx+tile/2, y0+h-25, n.spot, 21, AMBER, 400, fit=tile) if n.spot else "")
-    c = n.flip(x0+26+tile+18)
+    tx, tw = n.flip(x0+tile+50, w-tile-50-36), w-tile-50-36
+    mx, c = n.flip(x0, tile), n.flip(x0+tile+10)            # the side of the map; the line beside it
+    m = Map(n.region, mx+26, y0+20, tile-52, h-40-(78 if n.spot else 44), n.at, 48, n.land).nearer()
+    over = min(60, max(0, mx+26-m.box[0] if c < mx else m.box[0]+m.box[2]-mx-tile+26))      # so far a map that came nearer goes beyond its place there
+    s = f'<defs>{shadow("p1", 16, 22, .5)}{grad("p2", ORANGE, GOLD, to=(1, 0))}{grad("p3", "#2450B4", "#14307A")}{grad("p4", (0, "#A9C4FF", .8), (.25, "#8FB2FF", .14), (1, "#8FB2FF", 0))}'
+    s += clip("p5", rect(x0, y0, w, h, "#000", r))
+    s += grad("p6", (0, "#fff"), (1, "#000"), box=(n.flip(x0+tile-24-over), 0, n.flip(x0+tile+4), 0))                       # the map ends softly before the line,
+    s += grad("p7", (0, "#fff"), (1, "#2a2a2a"), box=(0, y0+h-112, 0, y0+h-78))             # behind the names,
+    s += grad("p8", (0, "#000"), (.06, "#000"), (.4, "#fff"), box=(n.flip(x0+tile), 0, n.flip(x0+w), 0))
+    s += grad("p9", (0, "#fff"), (.55, "#eee"), (.8, "#777"), (.96, "#000"), box=(n.flip(x0), 0, c, 0))                     # and its neighbours sooner than the region
+    s += "".join(mask(f"{k}m", rect(x0, y0, w, h, f"url(#{k})")) for k in ("p6", "p7", "p8", "p9"))+"</defs>"
+    s += f'<g filter="url(#p1)">{rect(x0, y0+9, w, h, "url(#p2)", r)}</g>{rect(x0, y0, w, h, "url(#p3)", r)}'
+    s += f'<g clip-path="url(#p5)"><g mask="url(#p8m)">{contour("#3A68CE", "#3F6FD6", 1, """opacity=".18" """)}</g></g>'
+    s += f'<g clip-path="url(#p5)"><g mask="url(#p6m)"><g mask="url(#p7m)">{locator(n, m, (min(mx, c), y0, tile+10, h), (MIST, ROYAL, "#4A76D8", "#2D5CC4", "#E3ECFF", .55), veil="p9m")}</g></g></g>'
+    s += rect(x0+.75, y0+.75, w-1.5, h-1.5, "none", r-.6, 'stroke="url(#p4)" stroke-width="1.5"')
+    s += (pin(*m.at(*n.at), 48, WHITE, NAVY) if n.at else "")+names(n, mx+tile/2, y0+h-28, tile-40, AMBER, WHITE)
     s += line(f"M{c} {y0+36}V{y0+h-36}", "#7FA3EE", 1.5, 'opacity=".55"')+"".join(dot(c, v, 4.6, "#1C409B", 'stroke="#C9DAFF" stroke-width="2"') for v in (y0+34, y0+h-34))
-    return (picture(photo(n, y0, 90, 90))+svg(quiet(y0-20)+s+logo(1024, 196)[0])+tag(n, n.flip(x0+w-30), y0-31)
-            + words(n, tx, y0+66, tw)+foot(n, 1027))
+    return (picture(scene(n, y0))+svg(quiet(y0-20, .5)+s+logo(1024, 196))+tag(n, n.flip(x0+w-30), y0-33)
+            + column(n, tx, y0+66+(body-n.tall)/2, tw, headline(n, 236, 48, 34))+foot(n, 1029, .82, x=x0+6, w=w-12))
 
 
 # ------------------------------------------------------------------------------------------------ 2
 def card(n):
-    x0, w, gap, tile = 44, 992, 28, 204
-    h = max(n.tall, 160)+2*gap+72
-    y0 = 1080-44-h
-    tx, tw = n.flip(x0+gap+tile+gap, w-3*gap-tile), w-3*gap-tile
-    mx = n.flip(x0+gap, tile)
-    s = f'<defs>{shadow("k1", 14, 22, .4)}</defs><g filter="url(#k1)">{rect(x0, y0, w, h, WHITE, 32)}</g>{rect(mx, y0+gap, tile, h-2*gap, "#E7EEFB", 20)}'
-    m = Map(n.region, mx+16, y0+gap+14, tile-32, h-2*gap-(96 if n.spot else 74), n.at, 48)
-    s += land(n, m, PALER, FIRE, None)+(pin(*m.at(*n.at), 48, NAVY, WHITE) if n.at else "")
-    s += txt(mx+tile/2, y0+h-gap-(50 if n.spot else 24), n.area, 25, NAVY, 700, fit=tile-24)
-    s += txt(mx+tile/2, y0+h-gap-19, n.spot, 21, "#48639B", 400, fit=tile-24) if n.spot else ""
-    text = column(n, tx, y0+gap+4, tw, source(n, 28, "#21489A"), headline(n, 300, 46, 34, color=NAVY, strong=STRONG), gap=22)
-    return (picture(photo(n, y0, 60, 190))+svg(s+logo(1024, 196)[0])+text
-            + foot(n, y0+h-gap-17, .74, INK, NAVY, x=tx, w=tw, place="flex-end" if n.rtl else "flex-start"))
+    x0, w, r, gap, tile = 44, 992, 32, 24, 224
+    body = 4+n.tall+max(n.low, 14)+16                       # from the inner edge to the line above the addresses
+    h = max(body+49, 244)+2*gap
+    y0 = 1080-46-h
+    tx, tw = n.flip(x0+gap+tile+30, w-2*gap-tile-30-6), w-2*gap-tile-30-6
+    mx, my, mh = n.flip(x0+gap, tile), y0+gap, h-2*gap
+    s = f'<defs>{shadow("k1", 16, 24, .42)}{grad("k2", ORANGE, GOLD, to=(1, 0))}{grad("k3", WHITE, "#F6F9FF")}{shadow("k4", 3, 5, .25)}</defs>'
+    s += f'<g filter="url(#k1)">{rect(x0, y0+8, w, h, "url(#k2)", r)}</g>{rect(x0, y0, w, h, "url(#k3)", r)}{rect(mx, my, tile, mh, "#B9CDF4", 20)}'
+    low = 76 if n.spot else 48                              # the label with the names
+    m = Map(n.region, mx+20, my+10, tile-40, mh-low-26, n.at, 46, n.land).nearer()
+    s += locator(n, m, (mx, my, tile, mh), (FOG, CLEAR, WHITE, "#6E95E4", WHITE, .34), 20)+(pin(*m.at(*n.at), 46, NAVY, WHITE) if n.at else "")
+    s += f'<g filter="url(#k4)">{rect(mx+10, my+mh-low-10, tile-20, low, WHITE, 13)}</g>'+names(n, mx+tile/2, my+mh-25, tile-44, NAVY, "#48639B" if n.spot else NAVY)
+    fy = y0+h-gap-15
+    s += line(f"M{tx} {fy-34}H{tx+tw}", "#D5E0F5", 1.5)
+    text = column(n, tx, y0+gap+4+(h-2*gap-49-body)/2, tw, source(n, 27, "#21489A"), headline(n, 224, 46, 33, color=NAVY, strong=STRONG), gap=18)
+    return picture(scene(n, y0))+svg(quiet(y0+60, .5)+s+logo(1024, 196))+text+foot(n, fy, .78, INK, NAVY, x=tx, w=tw)
 
 
-# ------------------------------------------------------------------------------------------------ 3
-def ridge(n):
-    top = BASE-n.tall-52
-    s = ("<defs>"+grad("r1", (0, "#6F97EA", .62), (1, "#2B57B4", .12), box=(0, top-76, 0, top+110))
-         + grad("r2", (0, "#214FA9", .94), (1, "#123478", .6), box=(0, top-24, 0, top+160))
-         + grad("r3", (0, "#0B2F6B", 1), (.6, NAVY, 1), box=(0, top+14, 0, top+220))+"</defs>")
-    s += path(skyline("far", -20, top-76, 1120, 1.5), "url(#r1)")+path(skyline("middle", -20, top-62, 1120, 1.5), "url(#r2)")
-    s += path(skyline("near", -20, top-62, 1120, .5), "url(#r3)")
-    return picture(photo(n, top, 150, 150))+svg(s+logo(1024, 196)[0])+titles(n, beside=True)+foot(n, FOOT)
-
-
-# ------------------------------------------------------------------------------------------------ 4
-def relief(n):
-    top = BASE-n.tall
-    w, h = 430, 316
-    x0 = n.flip(34, w)
-    m = Map(n.region, x0, top-26-h, w, h)
-    s = f'<defs>{shadow("m1", 16, 16, .55)}</defs><g filter="url(#m1)"><g transform="translate(0 9)">{path(m.path(), "#071F52")}{line(m.path(), "#071F52", 2)}</g></g>'
-    s += land(n, m, rim="#BCD1FF", inner="#0C2C6C")
-    s += pin(*m.at(*n.at), 74, WHITE, NAVY) if n.at else ""
-    near = [x for r in m.rings for x, y in (m.at(r[i], r[i+1]) for i in range(0, len(r), 2)) if top-100 < y] or [m.box[0], m.box[0]+m.box[2]]
-    side, e = ("left", max(near)+30) if n.rtl else ("right", min(near)-30)                  # the names stand beside the lower part of the map
-    s += txt(e, top-62 if n.spot else top-34, n.area, 31, WHITE, 700, side)+(txt(e, top-26, n.spot, 26, AMBER, 400, side) if n.spot else "")
-    return picture(photo(n, top-40, 170, 70, mid=(n.flip(.62*1080)/1080, .42)))+svg(quiet(top)+s+logo(1024, 196)[0])+titles(n)+foot(n, FOOT)
-
-
-# ------------------------------------------------------------------------------------------------ 5
-def ribbon(n):
-    top, w, h = BASE-n.tall, 210, 262
-    x0 = 56
-    cloth = lambda y: f"M{x0}-20H{x0+w}V{y-20}A20 20 0 0 1 {x0+w-20} {y}H{x0+20}A20 20 0 0 1 {x0} {y-20}Z"
-    s = f'<defs>{shadow("b1", 10, 14, .45)}{grad("b2", "#1B459F", "#14307A")}{clip("b3", path(cloth(h), "#000"))}</defs>'
-    s += f'<g filter="url(#b1)">{path(cloth(h+7), WHITE)}</g>{path(cloth(h), "url(#b2)")}<g clip-path="url(#b3)">{contour("#3A68CE", "#3F6FD6", 1.1, """opacity=".3" """)}</g>'
-    m = Map(n.region, x0+20, 18, w-40, 146 if n.spot else 168, n.at, 50)
-    s += land(n, m, SOFT, rim=None)+(pin(*m.at(*n.at), 50, WHITE, NAVY) if n.at else "")
-    s += txt(x0+w/2, 206 if n.spot else 226, n.area, 28, WHITE, 700, fit=w-28)+(txt(x0+w/2, 240, n.spot, 23, AMBER, 400, fit=w-28) if n.spot else "")
-    return picture(photo(n, top-30, 230, 60, mid=(.56, .56)))+svg(quiet(top)+s+logo(1024, 196)[0])+titles(n)+foot(n, FOOT)
-
-
-# ------------------------------------------------------------------------------------------------ 6
-def border(n):
-    e, low, r = 20, 82, 30
-    base = 1080-low-46
-    top = base-n.tall
-    s = f'<defs>{grad("o1", ORANGE, GOLD)}</defs>'+path(f"M0 0H1080V1080H0ZM{e+r} {e}A{r} {r} 0 0 0 {e} {e+r}V{1080-low-r}A{r} {r} 0 0 0 {e+r} {1080-low}H{1080-e-r}A{r} {r} 0 0 0 {1080-e} {1080-low-r}V{e+r}A{r} {r} 0 0 0 {1080-e-r} {e}Z", "url(#o1)", 'fill-rule="evenodd"')
-    return picture(photo(n, top-30, 230, 60))+svg(quiet(top)+s+logo(1016, 196)[0])+titles(n, 60, 960, base=base, beside=True)+foot(n, 1080-low/2, .84, NAVY, NAVY, slash=WHITE)
-
-
-# ------------------------------------------------------------------------------------------------ 7
-def frame(n, day=False):
-    p, x0, y0, w, edge = n.pic, 56, 172, 968, 10
-    low = BASE-n.tall-66                                    # lower end of the amber edge
-    h = low-edge-y0
-    inside = picture(p.lay(x0, y0, w, h))
-    s = (rect(0, 0, 1080, 1080, SHEET)+contour("#EBF0FA", "#E4EBF8", 1)) if day else ground(begin=low)
-    s += (f'<defs>{shadow("f1", 16, 22, .26 if day else .5)}{grad("f2", ORANGE, GOLD, to=(1, 0))}</defs>'
-          f'<g filter="url(#f1)">{rect(x0, y0+edge, w, h, "url(#f2)", 32)}</g>')
-    ink = NAVY if day else WHITE
-    body = svg(s)+f'<div class="a" style="inset:0;clip-path:inset({y0}px {x0}px {1080-y0-h}px {x0}px round 32px)">{inside}</div>'
-    body += svg(logo(1024, 196, letters=ink)[0])+spot(n, 56, 34, 96, ink=ink, sub="#B65A00" if day else AMBER, day=day)+tag(n, n.flip(x0+w-34), low-34, 62, 28, strong=.28 if day else .4)
-    if day:
-        return body+words(n, 56, BASE-n.tall, 968, 50, color=NAVY, strong=STRONG)+foot(n, FOOT, .8, INK, NAVY)
-    return body+words(n, 56, BASE-n.tall, 968, 50)+foot(n, FOOT)
-
-
-# ------------------------------------------------------------------------------------------------ 8
-def strips(n, day=False):
-    base = 958
-    look = dict(fill=WHITE if day else NAVY, edge=0 if day else .3, pad=26, air=16, r=16)
-    head = headline(n, 340, 48, 34, 3, 1.6 if n.rtl else 1.5, NAVY if day else WHITE, STRONG if day else AMBER, strips=look)
-    text = column(n, 72, base-n.tall, 936, label(n, extra="margin:0 -26px;"), head, gap=8)
-    return picture(photo(n, 1010, 120, 90))+svg(logo(1024, 196)[0])+text+place(n, 46, 40, day)+foot(n, FOOT)
-
-
-DESIGNS = {"plate": plate, "card": card, "ridge": ridge, "relief": relief, "ribbon": ribbon, "border": border, "frame": frame,
-           "day": lambda n: frame(n, True), "strips": strips, "strips-day": lambda n: strips(n, True)}
+DESIGNS = {"plate": plate, "card": card}

@@ -22,7 +22,7 @@ from news_card.maps import CENTRE, DATA, project  # noqa: E402
 TILES, OUT = Path(sys.argv[1]), Path(__file__).resolve().parents[1]/"news_card"/"assets"/"relief"
 URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{}/{}/{}.png"
 WIDE = 1500                                                 # width of a picture
-MORE = .5                                                   # so much is seen beyond each side of a region, in parts of its longer side
+MORE = .7, .6, .7, 1.15                                     # so much is seen to the left, above, to the right and below a region, in parts of its longer side
 ZOOM = {"afghanistan": 7, "middle_east": 6, "asia": 4, "europe": 5, "africa": 4, "america": 4, "world": 4}
 STRONG = {"afghanistan": .2, "middle_east": .145, "asia": .145, "europe": .125, "africa": .135, "america": .15, "world": .135}     # spread of light and shade on a card
 
@@ -75,10 +75,10 @@ def build(region):
     centre, z = CENTRE.get(region), ZOOM[region]
     flat = [project(r[i], r[i+1], centre) for r in DATA["regions"][region] for i in range(0, len(r), 2)]
     (x0, x1), (y0, y1) = [(min(v), max(v)) for v in zip(*flat)]
-    more = MORE*max(x1-x0, y1-y0) if region in DATA["land"] else .01*(x1-x0)
-    step, inner = (x1-x0+2*more)/WIDE, x1-x0
-    x0, y0 = x0-more, y0-more
-    high = round((y1+more-y0)/step)
+    a, b, c, d = (m*max(x1-x0, y1-y0) for m in (MORE if region in DATA["around"] else [.01]*4))
+    step, inner = (a+x1-x0+c)/WIDE, x1-x0
+    x0, y0 = x0-a, y0-b
+    high = round((y1+d-y0)/step)
     v, u = np.mgrid[0:high, 0:WIDE]
     lon, lat = degrees(x0+(u+.5)*step, y0+(v+.5)*step, centre)
     n = 2**z
@@ -100,7 +100,7 @@ def build(region):
         steep = (low*top)**.5
         v = shade(dx*steep, dy*steep)
         low, top = (steep, top) if small(v)[small(region_only) > 200].std()*2 < STRONG[region] else (low, steep)
-    land = mask(DATA["land"].get(region) or DATA["regions"][region], centre, x0, y0, step, h.shape)
+    land = mask(DATA["around"][region]["shape"] if region in DATA["around"] else DATA["regions"][region], centre, x0, y0, step, h.shape)
     v = .5+(v-.5)*cv2.GaussianBlur(cv2.dilate(land, np.ones((5, 5), np.uint8)), (0, 0), 1.2)/255.
     OUT.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(OUT/f"{region}.webp"), cv2.cvtColor((v.clip(0, 1)*255).astype(np.uint8), cv2.COLOR_GRAY2BGR), [cv2.IMWRITE_WEBP_QUALITY, 74])

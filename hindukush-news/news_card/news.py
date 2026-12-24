@@ -1,13 +1,9 @@
 """One piece of news: its photo, its texts, its place."""
-import json
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
 
-from .maps import DATA, find, same
+from .maps import DATA, LANGS, find, same
 from .photo import Photo
-
-LANGS = json.loads((Path(__file__).resolve().parent/"languages.json").read_text(encoding="utf-8"))
 
 
 def words(text, t):
@@ -29,8 +25,7 @@ def words(text, t):
     for a, b in zip(out, out[1:]):
         bare = lambda w: w["text"].strip("،.,:؛;«»\"'()").lower()
         a["tied"] = bare(a) in ahead or bare(b) in behind or bool(re.fullmatch(r"[$€£]?[\d۰-۹٠-٩.,٬٫]+", bare(a)))
-        if a["text"][-1:] in "،,؛;":
-            a["cut"] = -.15
+        a["cut"] = -.15 if a["text"][-1:] in "،,؛;" else -.07 if bare(a) in behind or bare(b) in ahead else -.04 if a["strong"] != b["strong"] else 0    # a good place to end a line
     return out
 
 
@@ -45,7 +40,8 @@ class News:
     focus: tuple = None                                     # the point of the photo that matters most, (.5, .3) = middle, upper third
     t: dict = field(init=False)
     pic: Photo = field(init=False)
-    tall: float = field(init=False, default=180)             # height of source and headline together, measured by layout.js
+    tall: float = field(init=False, default=180)             # height of source and headline together, down to the last baseline, measured by layout.js
+    low: float = field(init=False, default=14)               # so far the last line reaches below that
 
     def __post_init__(self):
         if self.lang not in LANGS:
@@ -63,7 +59,7 @@ class News:
                 raise ValueError(f"Unknown region {self.region!r}. Use: {', '.join(DATA['regions'])}")
             self.region = names[same(self.region)]
         self.area = self.t["regions"][self.region]          # its name in the language of the card
-        self.at, self.spot = find(self.place, self.t, self.lang)                        # where it happened: degrees and name
+        self.at, self.spot, self.land = find(self.place, self.lang)             # where it happened: degrees, name, letters of the country
         self.words = words(self.headline, self.t)
         self.pic = self.photo if isinstance(self.photo, Photo) else Photo(self.photo, self.focus)
 

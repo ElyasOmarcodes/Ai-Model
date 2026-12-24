@@ -49,9 +49,9 @@ def studio(ext=".jpg", size=2160):
         def draw(design, news):
             for _ in range(4):                              # every design is built on the height of its texts; it is found with a tiny copy of the photo
                 found = lay(design, news, .2)
-                if abs(found["tall"]-news.tall) < .5:
+                if abs(found["tall"]-news.tall)+abs(found["low"]-news.low) < .5:
                     break
-                news.tall = found["tall"]
+                news.tall, news.low = found["tall"], found["low"]
             if found["small"]:
                 raise ValueError(f"This headline is too long for the design {design!r}: {news.headline}")
             lay(design, news, size/SIDE)
@@ -76,8 +76,9 @@ def make_news(photo, headline, source, lang="ps", region="afghanistan", place=No
     source    who says it, "سانا"
     lang      "ps", "fa" or "en"
     region    the map: "afghanistan", "middle_east", "asia", "europe", "africa", "america" or "world"
-    place     where it happened: a province or country in any of the three languages, "SYR", (lon, lat), (name, lon, lat), or None
-    design    one of DESIGNS
+    place     where it happened: a province, a country or a place in places.json in any of the three languages, "SYR", (lon, lat),
+              (name, lon, lat), or None
+    design    "plate" (royal blue) or "card" (white)
     out       .jpg / .png path (the path is returned), or None to get the JPG as bytes
     size      width and height in pixels
     focus     the point of the photo that matters most, (.5, .3) = in the middle, in the upper third; None = it is found

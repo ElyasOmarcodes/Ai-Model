@@ -1,0 +1,57 @@
+[
+  {
+    "name": "herat",
+    "photo": "photos/tower.jpg",
+    "region": "afghanistan",
+    "place": "هرات",
+    "ps": {
+      "source": "د هرات ولایت مقام رسنیو دفتر",
+      "headline": "د هرات پل هاشمي برېښنا سب‌سټېشن لپاره د *۲۵ میلیون ډالرو* په ارزښت تجهیزات پېرل شوي"
+    },
+    "fa": {
+      "source": "دفتر رسانه‌های مقام ولایت هرات",
+      "headline": "تجهیزات به ارزش *۲۵ میلیون دالر* برای سب‌استیشن برق پل هاشمی هرات خریداری شده است"
+    },
+    "en": {
+      "source": "Herat Provincial Governor’s Media Office",
+      "headline": "Equipment Worth *$25 Million* Purchased for Herat’s Pul-e-Hashimi Electricity Substation"
+    }
+  },
+  {
+    "name": "goods",
+    "photo": "photos/containers.jpg",
+    "region": "afghanistan",
+    "place": "Islam Qala",
+    "design": "card",
+    "ps": {
+      "source": "د معیار او کیفیت اداره",
+      "headline": "اسلام‌کلا بندر کې د *۴۲۸ ټنه بې‌کیفیته توکو* د واردېدو مخه نیول شوې"
+    },
+    "fa": {
+      "source": "اداره معیار و کیفیت",
+      "headline": "از واردات *۴۲۸ تُن اموال بی‌کیفیت* از طریق بندر اسلام‌قلعه جلوگیری شده است"
+    },
+    "en": {
+      "source": "Afghanistan Standards and Quality Authority",
+      "headline": "Import of *428 Tonnes of Substandard Goods* Prevented at Islam Qala Port"
+    }
+  },
+  {
+    "name": "syria",
+    "photo": "photos/case.jpg",
+    "region": "middle_east",
+    "place": "SYR",
+    "ps": {
+      "source": "سانا",
+      "headline": "د سوریې حکومت په سوداګریزو معاملو کې د *بهرنیو اسعارو پر کارولو بندیز* ولګاوه"
+    },
+    "fa": {
+      "source": "سانا",
+      "headline": "حکومت سوریه استفاده از *اسعار خارجی* را در معاملات تجارتی ممنوع کرد"
+    },
+    "en": {
+      "source": "SANA",
+      "headline": "Syrian Government Bans the Use of *Foreign Currencies* in Commercial Transactions"
+    }
+  }
+]

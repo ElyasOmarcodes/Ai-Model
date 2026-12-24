@@ -121,6 +121,6 @@ class Photo:
         return mix(v, soft(v, 26*self.scale), ease(self.grid()[1], end-30, end+14)) if end < 1080 else v
 
     def grid(self):
-        n = round(1080*self.scale)
-        y, x = np.mgrid[0:n, 0:n].astype(np.float32)
-        return (x+.5)/self.scale, (y+.5)/self.scale
+        """where the pixels of the card lie: x as one row, y as one column"""
+        v = (np.arange(round(1080*self.scale), dtype=np.float32)+.5)/self.scale
+        return v[None, :], v[:, None]
