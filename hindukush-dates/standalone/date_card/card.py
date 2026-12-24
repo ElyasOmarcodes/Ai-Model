@@ -32,11 +32,16 @@ PLACE = """() => {
     e.style.left = parseFloat(e.style.left)-l+'px'; e.style.width = parseFloat(e.style.width)+l+r+'px'; }); }"""
 
 
-def page(design, day):
-    """the card as a web page"""
+def html(body, more=""):
+    """a web page with the fonts of the cards; more = further styles"""
     fonts = "".join(f"@font-face{{font-family:Modam;src:url('{(HERE/'fonts'/f).as_uri()}');font-weight:{w}}}" for w, f in FONTS.items())
     return (f'<!doctype html><meta charset="utf-8"><style>{fonts}*{{box-sizing:border-box;margin:0;padding:0}}'
-            f'body{{position:relative;width:{SIDE}px;height:{SIDE}px;overflow:hidden;background:{NAVY}}}.a{{position:absolute}}</style>{DESIGNS[design](day)}')
+            f'body{{position:relative;width:{SIDE}px;height:{SIDE}px;overflow:hidden;background:{NAVY}}}.a{{position:absolute}}{more}</style>{body}')
+
+
+def page(design, day):
+    """the card as a web page"""
+    return html(DESIGNS[design](day))
 
 
 def shoot(pages, ext=".png", size=2160):
@@ -60,14 +65,19 @@ def shoot(pages, ext=".png", size=2160):
     return pictures
 
 
-def _draw(date, design, lunar, langs, ext, size):
-    """{lang: picture as bytes}"""
+def check(langs):
+    """the fonts are there and the languages are known"""
     if missing := [f for f in FONTS.values() if not (HERE/"fonts"/f).exists()]:
         raise FileNotFoundError(f"Put the Modam fonts in {HERE/'fonts'}: {', '.join(missing)}")
-    if design not in DESIGNS:
-        raise ValueError(f"Unknown design {design!r}. Use: {', '.join(DESIGNS)}")
     if unknown := [k for k in langs if k not in LANGS]:
         raise ValueError(f"Unknown language {unknown}. Use: {', '.join(LANGS)}")
+
+
+def _draw(date, design, lunar, langs, ext, size):
+    """{lang: picture as bytes}"""
+    check(langs)
+    if design not in DESIGNS:
+        raise ValueError(f"Unknown design {design!r}. Use: {', '.join(DESIGNS)}")
     if ext not in (".png", ".jpg", ".jpeg"):
         raise ValueError("The picture must be .png or .jpg")
     pages = [page(design, Day.of(k, date, lunar)) for k in langs]

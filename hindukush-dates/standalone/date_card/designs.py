@@ -21,59 +21,81 @@ STROKE_SIZE = 22/27
 
 
 # ------------------------------------------------------------------------------------------------ 1
-def stroke(day, tail=False):
-    """The banner is a cloth sewn round the connecting stroke of the weekday, lined with white and cut below like the banner of the
-    logo. The threads of every fringe are the days of its month: past days are bright, today's thread is longer.
-    Latin letters do not join: the weekday stands on a line, or (tail) is lettering whose Y runs out into that line"""
+def stroke_group(inner):
+    """the weekday with its banners is drawn at 27/27 and made as large as STROKE_SIZE says"""
+    return scaled(inner, STROKE_SIZE, 540, 341)
+
+
+def stroke_parts(day, tail=False):
+    """All pieces of the stroke card, each at its place. stroke() lays them one on another; the film (film.py) moves every one of them"""
     y, size, end = 336 if day.rtl else 350, snap(133), 948  # baseline of the weekday (Latin words stand above it); its size; lower end of the banner
     x0, a, b, x1 = 52, 388, 692, 1028                       # weekday from x0 to x1, banner from a to b
     w, thick = b-a, STROKE*size
     top = y-thick
     left, right, side, side_top, side_h = 64, 728, 288, y+28, 892-y
     low = (0, side_top, 0, side_top+side_h)
-    s = "<defs>"+shadow("sh", 12, 14, .5)+shadow("sl", 3, 3, .5)
+    p = {"measures": dict(y=y, end=end, x0=x0, a=a, b=b, x1=x1, thick=thick, top=top)}
+    s = shadow("sh", 12, 14, .5)+shadow("sl", 3, 3, .5)
     s += grad("cloth", ORANGE, GOLD, box=(0, y, 0, end))
     s += grad("hem", (0, "#FFB02E"), (.35, "#FF9A12"), (1, "#E87400"), box=(0, top-4, 0, y+3))
     s += grad("fold", (0, "#8A3A00", .42), (1, "#8A3A00", 0), box=(0, y+3, 0, y+20))
     s += grad("side", (0, "#2C55BE", 0), (.35, "#2C55BE", .12), (1, "#2C55BE", .62), box=low)
     s += grad("side_edge", (0, "#6F97F0", 0), (.3, "#6F97F0", .1), (1, "#6F97F0", 1), box=low)
-    s += grad("to_right", (0, NAVY, 0), (1, NAVY, .55), to=(1, 0))+grad("to_left", (0, NAVY, .55), (1, NAVY, 0), to=(1, 0))+"</defs>"
-    back = ground([(270, 572, 205, 245), (810, 572, 205, 245), (540, 80, 300, 110)],
-                  quiet=("#05234D", "#072853"), inside=("#092D62", "#0B336C"), fill="#03224B")
+    p["defs"] = f'<defs>{s}{grad("to_right", (0, NAVY, 0), (1, NAVY, .55), to=(1, 0))}{grad("to_left", (0, NAVY, .55), (1, NAVY, 0), to=(1, 0))}</defs>'
+    p["ground"] = lambda plain=True: ground([(270, 572, 205, 245), (810, 572, 205, 245), (540, 80, 300, 110)],
+                                            quiet=("#05234D", "#072853"), inside=("#092D62", "#0B336C"), fill="#03224B", plain=plain)
+
+    # the three ribbons: place and size, lower edge with its threads (colours of past days, coming days, today)
+    p["ribbons"] = {kind: ((x, side_top, side, side_h), (PALE, "#2B58B8", AMBER)) for x, kind in zip(day.cols((left, right)), ("solar", "greg"))}
+    p["ribbons"]["lunar"] = ((a, y, w, end-y+13), (GOLD, "#8FA6DC99", WHITE))
 
     # two quiet banners that only show towards their lower edge
-    for x, kind in zip(day.cols((left, right)), ("solar", "greg")):
-        shape = ribbon(x, side_top, side, side_h)
-        s += path(shape, "url(#side)")+line(shape, "url(#side_edge)")+fringe(day, kind, x, side_top, side, side_h, PALE, "#2B58B8", AMBER)
+    p["sides"] = {kind: path(ribbon(*box), "url(#side)")+line(ribbon(*box), "url(#side_edge)") for kind, (box, _) in p["ribbons"].items() if kind != "lunar"}
 
-    if tail and not day.rtl:
-        s += "".join(path(d, WHITE, f'fill-rule="evenodd" transform="translate({x:.2f} {at:.2f})"') for x, at, d in weekday(day.name, x0, x1, top, thick))
-    elif not day.rtl:
-        s += path(slanted(x0, top, x1-x0-thick*TAB, thick), WHITE)
+    # the weekday. Its connecting stroke runs behind the cloth; Latin letters do not join, they stand on a line
+    drawn = tail and not day.rtl
+    p["line"] = "" if day.rtl else path(slanted(x0, top, x1-x0-thick*TAB, thick), WHITE)
+    if drawn:
+        p["line"] = "".join(path(d, WHITE, f'fill-rule="evenodd" transform="translate({x:.2f} {at:.2f})"') for x, at, d in weekday(day.name, x0, x1, top, thick))
+    p["name"] = halves(day, x0, a, b, x1, y, size) if day.rtl else "" if drawn else word(day, x0, x1, top-24, 118)
 
-    # the cloth: white lining, amber, map, hem with its fold and seam, fringe
-    cloth = ribbon(a, top-4, w, end-top+4)
-    s += clip("cl", path(cloth, "#000"))
-    s += f'<g filter="url(#sh)">{path(ribbon(a, y, w, end-y+13), WHITE)}</g><g filter="url(#sl)">{path(cloth, "url(#cloth)")}</g>'
-    s += f'<g clip-path="url(#cl)">{contour(*CLOTH_MAP[:3], SOFT)}{rect(a, top-4, w, thick+7, "url(#hem)")}{rect(a, y+3, w, 17, "url(#fold)")}</g>'
-    s += line(f"M{a} {y+14}H{b}", "#7A3500", 2, 'stroke-dasharray="9 6" opacity=".8"')
-    s += fringe(day, "lunar", a, y, w, end-y+13, GOLD, "#8FA6DC99", WHITE)
+    # the cloth: white lining, amber, map, hem with its fold and seam. It throws a little shadow on the stroke at both sides
+    cloth, lining = ribbon(a, top-4, w, end-top+4), path(ribbon(a, y, w, end-y+13), WHITE)
+    p["cloth"] = lambda shade=True: (
+        clip("cl", path(cloth, "#000"))+(f'<g filter="url(#sh)">{lining}</g>' if shade else lining)+f'<g filter="url(#sl)">{path(cloth, "url(#cloth)")}</g>'
+        f'<g clip-path="url(#cl)">{contour(*CLOTH_MAP[:3], SOFT)}{rect(a, top-4, w, thick+7, "url(#hem)")}{rect(a, y+3, w, 17, "url(#fold)")}</g>'
+        + line(f"M{a} {y+14}H{b}", "#7A3500", 2, 'stroke-dasharray="9 6" opacity=".8"'))
+    p["shades"] = rect(a-10, top, 10, thick, "url(#to_right)")+rect(b, top, 10, thick, "url(#to_left)")
 
-    # the banner throws a little shadow on the stroke at both sides; then the dates
-    front, labels = rect(a-10, top, 10, thick, "url(#to_right)")+rect(b, top, 10, thick, "url(#to_left)"), ""
+    # the dates
+    p["texts"] = {}
     for kind, x in zip(KINDS, day.cols((left+side/2, 540, right+side/2))):
         i, main, small = day[kind], kind == "lunar", 39 if day.rtl else 32
         ink, room = (NAVY, 264) if main else (WHITE, 244)
-        if main:
-            front += txt(x, y+94, i["label"], small, NAVY, 700)
+        p["texts"][kind] = {
+            "x": x, "label": txt(x, y+94, i["label"], small, NAVY, 700) if main else label(x, y+94, i["label"], small, AMBER, badge(day, kind, back="#12336F"), 46),
+            "day": lambda n, x=x, main=main, ink=ink: txt(x, y+290, n, 236 if main else 210, ink, fit=262 if main else 230),
+            "month": txt(x, y+370, i["month"], 55 if day.rtl else 45, ink, fit=room), "year": txt(x, y+434, i["year"], 43, ink, 700)}
+    p["moon"] = (a+58, 848, 40)                             # place and radius of the badge with the Moon of that night
+    return p
+
+
+def stroke(day, tail=False):
+    """The banner is a cloth sewn round the connecting stroke of the weekday, lined with white and cut below like the banner of the
+    logo. The threads of every fringe are the days of its month: past days are bright, today's thread is longer.
+    Latin letters do not join: the weekday stands on a line, or (tail) is lettering whose Y runs out into that line"""
+    p = stroke_parts(day, tail)
+    back = {kind: fringe(day, kind, *box, *tones) for kind, (box, tones) in p["ribbons"].items()}
+    s = p["defs"]+"".join(p["sides"][k]+back[k] for k in ("solar", "greg"))+p["line"]+p["cloth"]()+back["lunar"]
+    front, labels = p["shades"], ""
+    for kind, i in p["texts"].items():
+        if kind == "lunar":
+            front += i["label"]
         else:
-            labels += label(x, y+94, i["label"], small, AMBER, badge(day, kind, back="#12336F"), 46)
-        front += txt(x, y+290, i["day"], 236 if main else 210, ink, fit=262 if main else 230)
-        front += txt(x, y+370, i["month"], 55 if day.rtl else 45, ink, fit=room)+txt(x, y+434, i["year"], 43, ink, 700)
-    front += badge(day, "lunar", a+58, 848, 40)
-    name = halves(day, x0, a, b, x1, y, size) if day.rtl else "" if tail else word(day, x0, x1, top-24, 118)
-    group = scaled(svg(s)+name+svg(front)+labels, STROKE_SIZE, 540, 341)
-    return svg(back+week_edge(day, 7))+head(day, y=42, base=None, w=226)+group+foot(day, 1022, .86)
+            labels += i["label"]
+        front += i["day"](day[kind]["day"])+i["month"]+i["year"]
+    front += badge(day, "lunar", *p["moon"])
+    return svg(p["ground"]()+week_edge(day, 7))+head(day, y=42, base=None, w=226)+stroke_group(svg(s)+p["name"]+svg(front)+labels)+foot(day, 1022, .86)
 
 
 # ------------------------------------------------------------------------------------------------ 2

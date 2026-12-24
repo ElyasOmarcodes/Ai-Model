@@ -8,9 +8,10 @@
 ```
 cd standalone
 python run.py                    # نن، درې ډیزاینونه، درې ژبې
+python run.py video ps           # د `stroke` کارت موشن ګرافیک، ۱۲ ثانیې (MP4)
 ```
 
-نقشه، سپوږمۍ او ځمکه له رښتینو معلوماتو یو ځل جوړې شوې دي: `tools/drawings.py`.
+نقشه، سپوږمۍ او ځمکه له رښتینو معلوماتو یو ځل جوړې شوې دي: `tools/drawings.py`. د فلم غرونه: `tools/terrain.py`.
 
 ## لومړنۍ ساده نمونې: `flat/`
 

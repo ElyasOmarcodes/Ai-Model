@@ -76,7 +76,7 @@ class Day:
     """week: 0 = Saturday .. 6 = Friday; every date is (day, month, year); phase in degrees"""
 
     def __init__(self, lang, week, solar, lunar, greg, phase):
-        self.t, self.week = LANGS[lang], week
+        self.lang, self.t, self.week = lang, LANGS[lang], week
         # around the new Moon the announced month decides: its first days show the young crescent, its last days the old one
         self.phase = 1 if lunar[0] < 4 and phase > 180 else 359 if lunar[0] > 26 and phase < 180 else phase
         self.rtl, self.name = self.t["dir"] == "rtl", self.t["week"][week]
@@ -87,11 +87,14 @@ class Day:
         d = gregorian(date)
         return cls(lang, (d.weekday()+2) % 7, solar(d), lunar(d, lunar_date), (d.day, d.month, d.year), phase(d))
 
+    def digits(self, kind, n):
+        """Pashto and Persian cards have their own digits for the two Hijri dates and Latin digits for the Gregorian one"""
+        return str(n).translate(LOCAL) if self.rtl and kind != "greg" else str(n)
+
     def __getitem__(self, kind):
-        """texts of one date. Pashto and Persian cards have their own digits for the two Hijri dates and Latin digits for the Gregorian one"""
+        """texts of one date"""
         d, m, y = self.dates[kind]
-        digits = (lambda n: str(n).translate(LOCAL)) if self.rtl and kind != "greg" else str
-        return {"label": self.t[kind]["label"], "day": digits(d), "month": self.t[kind]["months"][m-1], "year": digits(y)}
+        return {"label": self.t[kind]["label"], "day": self.digits(kind, d), "month": self.t[kind]["months"][m-1], "year": self.digits(kind, y)}
 
     def length(self, kind):
         """days of the month; a lunar month has 29 or 30, nobody knows before the Moon is seen"""

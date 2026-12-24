@@ -196,6 +196,12 @@ def halves(day, x0, a, b, x1, y, size, color=WHITE):
             + _line(x0, a, y, size, color, f"{_stroke(size, color, '0 0 0 -1px')}<span>&zwj;{q}</span>", "rtl", "l"))
 
 
+def halves_line(x0, x1, y, size, color=WHITE):
+    """only the connecting stroke of that weekday, from x0 to x1"""
+    size = snap(size)
+    return _line(x0, x1, y, size, color, '<b style="width:0;visibility:hidden">\u0646</b>'+_stroke(size, color, "0"), "rtl", "")    # the letter sets the baseline
+
+
 # ------------------------------------------------------------------------------------------------ real things
 def contour(fine, bold, w=1.1, extra=""):
     """the map of Noshaq and Tirich Mir, 30 km across: a line every 150 m, a stronger one every 1050 m"""
@@ -203,7 +209,16 @@ def contour(fine, bold, w=1.1, extra=""):
             f'<path d="{REAL["map"]["bold"]}" stroke="{bold}" stroke-width="{w*1.9:.2f}"/></g>')
 
 
-def moon(x, y, r, phase, lit=("#FFF4DA", "#EADBB4", "#D2BF90"), dark=("#15346F", "#112D63", "#0E2857"), extra="", least=30):
+LIT, DARK = ("#FFF4DA", "#EADBB4", "#D2BF90"), ("#15346F", "#112D63", "#0E2857")
+
+
+def moon_face(tone, r=100):
+    """the near side of the Moon, radius 100 around 0, 0. tone = land, shallow seas, deep seas"""
+    deep, shallow = REAL["moon"]["seas"]
+    return dot(0, 0, r, tone[0])+path(shallow, tone[1])+path(deep, tone[2])
+
+
+def moon(x, y, r, phase, lit=LIT, dark=DARK, extra="", least=30):
     """phase in degrees: 0 new, 90 first quarter (right side lit, as seen from Kabul), 180 full, 270 last quarter.
     lit = land, shallow seas, deep seas; dark = the same on the night side, faint as in earthshine.
     least: the crescent is never drawn thinner than at this angle, so that it can be seen"""
@@ -212,10 +227,8 @@ def moon(x, y, r, phase, lit=("#FFF4DA", "#EADBB4", "#D2BF90"), dark=("#15346F",
     side = 1 if phase < 180 else 0
     day = f"M0 -100A100 100 0 0 {side} 0 100A{abs(k)*100:.2f} 100 0 0 {side if k < 0 else 1-side} 0 -100Z"
     name = f"m{round(x)}{round(y)}{round(r)}"
-    deep, shallow = REAL["moon"]["seas"]
-    seas = lambda tone: path(shallow, tone[1])+path(deep, tone[2])
     return (f'<g transform="translate({x:g} {y:g}) scale({r/100:.4f})" fill-rule="evenodd" {extra}>{clip(name, path(day, "#000"))}'
-            f'{dot(0, 0, 100, dark[0])}{seas(dark)}<g clip-path="url(#{name})">{dot(0, 0, 101, lit[0])}{seas(lit)}</g></g>')
+            f'{moon_face(dark)}<g clip-path="url(#{name})">{moon_face(lit, 101)}</g></g>')
 
 
 def sun(x, y, r, fill, month, now, disc=57, ray=(10, 27), extra=""):
@@ -258,13 +271,19 @@ def month_bar(day, kind, x, y, w, past, rest, today, h=16, gap=3.4, grow=5):
     return s
 
 
-def fringe(day, kind, x, y, w, h, past, rest, today, size=17, grow=12, thick=4.4, inset=3, gap=5):
+def threads(day, kind, x, y, w, h, thick=4.4, inset=3, gap=5):
+    """upper ends of the threads along the lower edge of a ribbon, one for each day of the month: (x, height left, height right)"""
+    n, edge = day.length(kind), ribbon_edge(x, y, w, h)
+    step = (w-2*inset-thick)/(n-1)
+    places = [x+inset+(n-1-i if day.rtl else i)*step for i in range(n)]
+    return [(x0, edge(x0)+gap, edge(x0+thick)+gap) for x0 in places]
+
+
+def fringe(day, kind, x, y, w, h, past, rest, today, size=17, grow=12, thick=4.4):
     """the fringe of a ribbon: one thread for each day of the month; today's thread is longer"""
-    now, n, edge = day.dates[kind][0]-1, day.length(kind), ribbon_edge(x, y, w, h)
-    step, s = (w-2*inset-thick)/(n-1), ""
-    for i in range(n):
-        x0 = x+inset+(n-1-i if day.rtl else i)*step
-        a, b, long = edge(x0)+gap, edge(x0+thick)+gap, size+(grow if i == now else 0)
+    now, s = day.dates[kind][0]-1, ""
+    for i, (x0, a, b) in enumerate(threads(day, kind, x, y, w, h, thick)):
+        long = size+(grow if i == now else 0)
         s += path(f"M{x0:.2f} {a:.2f}L{x0+thick:.2f} {b:.2f}V{a+long:.2f}h{-thick}z", _tone(i, now, past, rest, today))
     return s
 
@@ -295,50 +314,57 @@ def week_edge(day, h=9, rest="#1B4192", today=AMBER, gap=5):
 
 
 # ------------------------------------------------------------------------------------------------ ground, head and foot of every card
-def ground(calm, x=-190, y=560, w=1500, quiet=("#0A2C5C", "#0D3368"), inside=("#123E7F", "#1A4E99"), fill="#052857"):
+def ground(calm, x=-190, y=560, w=1500, quiet=("#0A2C5C", "#0D3368"), inside=("#123E7F", "#1A4E99"), fill="#052857", plain=True):
     """navy, the map of the mountains, and the letters of the logo (from x, y, w wide) as a window through which the map is seen
     more clearly. calm: ellipses (x, y, rx, ry) behind the texts, where the lines step back; quiet, inside: colours of the lines
-    outside and inside the letters; fill: colour of the letters"""
+    outside and inside the letters; fill: colour of the letters; plain=False leaves out the navy itself"""
     whole = 'maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1080"'
     soft = "".join(f'<ellipse cx="{a}" cy="{b}" rx="{c}" ry="{d}" fill="url(#calm)"/>' for a, b, c, d in calm)
     return (f'<defs><radialGradient id="gr" gradientUnits="userSpaceOnUse" cx="540" cy="430" r="820"><stop offset="0" stop-color="#04285A"/>'
             f'<stop offset=".55" stop-color="{NAVY}"/><stop offset="1" stop-color="#011531"/></radialGradient>'
             f'<radialGradient id="calm"><stop offset="0" stop-opacity=".8"/><stop offset=".55" stop-opacity=".66"/><stop offset="1" stop-opacity="0"/></radialGradient>'
             f'<mask id="ln" {whole}>{rect(0, 0, 1080, 1080, "#fff")}{soft}</mask><mask id="lt" {whole}>{letters(x, y, w, "#fff")}</mask></defs>'
-            f'{rect(0, 0, 1080, 1080, "url(#gr)")}<g mask="url(#ln)">{contour(*quiet, 1)}</g>{letters(x, y, w, fill)}'
+            f'{rect(0, 0, 1080, 1080, "url(#gr)") if plain else ""}<g mask="url(#ln)">{contour(*quiet, 1)}</g>{letters(x, y, w, fill)}'
             f'<g mask="url(#ln)"><g mask="url(#lt)">{contour(*inside, 1)}</g></g>')
+
+
+def logo(y=44, w=236, parts=("flap", "letters", "he")):
+    """the logo in the middle of the upper edge, or only some of its parts: the banner, the white letters, the amber letter.
+    y = upper edge of its letters, w = their width"""
+    k, u = w/5110, 5110/323
+    shape = {"flap": f'<g transform="translate({60-318*u:.1f} {40-87*u:.1f}) scale({u:.4f})">{path(FLAP, "url(#lg)")}</g>',
+             "letters": f'<g transform="{LOGO["tr"]}">{path(LOGO["letters"], WHITE)}</g>',
+             "he": f'<g transform="{LOGO["tr"]}">{path(LOGO["he"], "url(#lg)")}</g>'}
+    return (f'<defs>{grad("lg", ORANGE, GOLD)}</defs><g transform="translate({540-2335*k:.2f} {y-40*k:.2f}) scale({k:.5f})">'
+            f'{"".join(shape[i] for i in parts)}</g>')
 
 
 def head(day, y=44, base=174, w=236):
     """the logo hangs by its banner from the upper edge, exactly in the middle (y = upper edge of its letters); below it, on the
     baseline base, the name of the organisation between two hairlines; base=None leaves it out. w = width of the letters"""
-    k, u = w/5110, 5110/323
-    logo = (f'<defs>{grad("lg", ORANGE, GOLD)}</defs><g transform="translate({540-2335*k:.2f} {y-40*k:.2f}) scale({k:.5f})">'
-            f'<g transform="translate({60-318*u:.1f} {40-87*u:.1f}) scale({u:.4f})">{path(FLAP, "url(#lg)")}</g>'
-            f'<g transform="{LOGO["tr"]}">{path(LOGO["letters"], WHITE)}{path(LOGO["he"], "url(#lg)")}</g></g>')
     if base is None:
-        return svg(logo)
+        return svg(logo(y, w))
     size, h = (29, 12) if day.rtl else (23, 11)
-    w = 30+h*.75
+    wide = 30+h*.75
 
     def ticks(turn):
         inner = "".join(path(f"M{n*10} {h}l{h*.75:.1f} -{h}h5l-{h*.75:.1f} {h}z", AMBER, f'opacity="{(.4, .7, 1)[::turn][n]}"') for n in range(3))
-        return f'<svg width="{w:.1f}" height="{h}" viewBox="0 0 {w:.1f} {h}" style="flex:none;display:block">{inner}</svg>'
+        return f'<svg width="{wide:.1f}" height="{h}" viewBox="0 0 {wide:.1f} {h}" style="flex:none;display:block">{inner}</svg>'
 
     rule = lambda way: f'<i style="flex:1;height:1.5px;background:linear-gradient({way},{MIST}00,{MIST}e6)"></i>'
     name = f'<span style="font:400 {size}px/1 Modam;color:#fff;white-space:nowrap;margin:0 8px;direction:{day.t["dir"]}">{day.t["org"]}</span>'
-    return svg(logo)+(f'<div class="a" style="left:56px;width:968px;top:{base-.815*size-20:.2f}px;height:{size+40}px;display:flex;align-items:center;gap:16px;direction:ltr">'
+    return svg(logo(y, w))+(f'<div class="a" style="left:56px;width:968px;top:{base-.815*size-20:.2f}px;height:{size+40}px;display:flex;align-items:center;gap:16px;direction:ltr">'
                       f'{rule("90deg")}{ticks(1)}{name}{ticks(-1)}{rule("270deg")}</div>')
 
 
 def foot(day, y=1036, k=1):
     """site | handle | icons, always left to right, around the height y, k times as large"""
     def chip(icon):
-        return (f'<span style="width:38px;height:38px;border-radius:11px;background:#16377C;display:grid;place-items:center">'
+        return (f'<span data-part="chip" style="width:38px;height:38px;border-radius:11px;background:#16377C;display:grid;place-items:center">'
                 f'<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff">{icon}</svg></span>')
     globe = '<g fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20"/></g>'
     small = "" if k == 1 else f"transform:scale({k});"
     return (f'<div class="a" style="{small}left:0;width:1080px;top:{y-30}px;height:60px;display:flex;justify-content:center;align-items:center;gap:20px;direction:ltr;color:#fff;white-space:nowrap">'
-            f'<span style="display:flex;align-items:center;gap:14px;font:700 26px/1 Modam">{chip(globe)}{day.t["site"]}</span>'
-            f'<i style="width:3px;height:30px;background:{AMBER};transform:skewX(-23deg)"></i>'
-            f'<span style="display:flex;align-items:center;gap:8px;font:400 24px/1 Modam"><span style="margin-right:8px">{day.t["handle"]}</span>{"".join(chip(path(d, WHITE)) for d in SOCIAL.values())}</span></div>')
+            f'<span style="display:flex;align-items:center;gap:14px;font:700 26px/1 Modam">{chip(globe)}<span data-part="site">{day.t["site"]}</span></span>'
+            f'<i data-part="bar" style="width:3px;height:30px;background:{AMBER};transform:skewX(-23deg)"></i>'
+            f'<span style="display:flex;align-items:center;gap:8px;font:400 24px/1 Modam"><span data-part="handle" style="margin-right:8px">{day.t["handle"]}</span>{"".join(chip(path(d, WHITE)) for d in SOCIAL.values())}</span></div>')
