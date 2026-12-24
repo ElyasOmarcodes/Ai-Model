@@ -100,7 +100,7 @@ cards = await asyncio.to_thread(make_all, design="stroke", folder=None)
 | `date_card/assets/` | لوګو، نقشه، سپوږمۍ، ځمکه، د ټولنیزو شبکو نښې |
 | `date_card/fonts/` | د Modam فونټ |
 
-لیکنې، سایټ او پته په `languages.json` کې بدلېږي. اصلي رنګونه د `draw.py` په سر کې دي. اوږد نومونه پخپله کوچني کېږي چې له خپل ځای ونه وځي.
+لیکنې، سایټ او پته په `languages.json` کې بدلېږي. اصلي رنګونه د `draw.py` په سر کې دي. د `stroke` د شالید د نقشې تېزوالی په `designs.py` کې د `ground(…, quiet, inside, fill)` په رنګونو ټاکل کېږي. اوږد نومونه پخپله کوچني کېږي چې له خپل ځای ونه وځي.
 
 ## 7. که ستونزه راشي
 

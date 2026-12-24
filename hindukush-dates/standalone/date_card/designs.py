@@ -16,11 +16,11 @@ CLOTH_MAP = ("#FFC54A", "#FFD070", 1.2, 'opacity=".5"')     # contour lines on a
 def stroke(day):
     """The banner is a cloth sewn round the connecting stroke of the weekday, lined with white and cut below like the banner of the
     logo. The threads of every fringe are the days of its month: past days are bright, today's thread is longer."""
-    y, size, end = 352, snap(133), 948                      # baseline of the weekday; its size; lower end of the banner
+    y, size, end = 336 if day.rtl else 350, snap(133), 948  # baseline of the weekday (Latin words stand above it); its size; lower end of the banner
     x0, a, b, x1 = 52, 388, 692, 1028                       # weekday from x0 to x1, banner from a to b
     w, thick = b-a, STROKE*size
     top = y-thick
-    left, right, side, side_top, side_h = 64, 728, 288, 380, 540
+    left, right, side, side_top, side_h = 64, 728, 288, y+28, 892-y
     low = (0, side_top, 0, side_top+side_h)
     s = "<defs>"+shadow("sh", 12, 14, .5)+shadow("sl", 3, 3, .5)
     s += grad("cloth", ORANGE, GOLD, box=(0, y, 0, end))
@@ -29,7 +29,8 @@ def stroke(day):
     s += grad("side", (0, "#2C55BE", 0), (.35, "#2C55BE", .12), (1, "#2C55BE", .62), box=low)
     s += grad("side_edge", (0, "#6F97F0", 0), (.3, "#6F97F0", .1), (1, "#6F97F0", 1), box=low)
     s += grad("to_right", (0, NAVY, 0), (1, NAVY, .55), to=(1, 0))+grad("to_left", (0, NAVY, .55), (1, NAVY, 0), to=(1, 0))+"</defs>"
-    s += ground([(208, 624, 250, 300), (872, 624, 250, 300), (540, 168, 330, 60)])
+    s += ground([(208, 624, 250, 300), (872, 624, 250, 300), (540, 90, 330, 130)],
+                quiet=("#05234D", "#072853"), inside=("#092D62", "#0B336C"), fill="#03224B")
 
     # two quiet banners that only show towards their lower edge
     for x, kind in zip(day.cols((left, right)), ("solar", "greg")):
@@ -43,24 +44,24 @@ def stroke(day):
     cloth = ribbon(a, top-4, w, end-top+4)
     s += clip("cl", path(cloth, "#000"))
     s += f'<g filter="url(#sh)">{path(ribbon(a, y, w, end-y+13), WHITE)}</g><g filter="url(#sl)">{path(cloth, "url(#cloth)")}</g>'
-    s += f'<g clip-path="url(#cl)">{contour(*CLOTH_MAP)}{rect(a, top-4, w, thick+7, "url(#hem)")}{rect(a, y+3, w, 17, "url(#fold)")}</g>'
+    s += f'<g clip-path="url(#cl)">{contour("#FFC54A", "#FFD070", 1.2, 'opacity=".2"')}{rect(a, top-4, w, thick+7, "url(#hem)")}{rect(a, y+3, w, 17, "url(#fold)")}</g>'
     s += line(f"M{a} {y+14}H{b}", "#7A3500", 2, 'stroke-dasharray="9 6" opacity=".8"')
     s += fringe(day, "lunar", a, y, w, end-y+13, GOLD, "#8FA6DC99", WHITE)
 
     # the banner throws a little shadow on the stroke at both sides; then the dates
     front, labels = rect(a-10, top, 10, thick, "url(#to_right)")+rect(b, top, 10, thick, "url(#to_left)"), ""
     for kind, x in zip(KINDS, day.cols((left+side/2, 540, right+side/2))):
-        i, main, small = day[kind], kind == "lunar", 36 if day.rtl else 30
-        ink, room = (NAVY, 256) if main else (WHITE, 240)
+        i, main, small = day[kind], kind == "lunar", 39 if day.rtl else 32
+        ink, room = (NAVY, 264) if main else (WHITE, 244)
         if main:
-            front += txt(x, 444, i["label"], small, NAVY, 700)
+            front += txt(x, y+94, i["label"], small, NAVY, 700)
         else:
-            labels += label(x, 444, i["label"], small, AMBER, badge(day, kind, back="#12336F"), 42)
-        front += txt(x, 638, i["day"], 236 if main else 210, ink, fit=262 if main else 230)
-        front += txt(x, 716, i["month"], 50 if day.rtl else 42, ink, fit=room)+txt(x, 780, i["year"], 40, ink, 700)
-    front += badge(day, "lunar", a+56, 852, 38)+week_edge(day)
+            labels += label(x, y+94, i["label"], small, AMBER, badge(day, kind, back="#12336F"), 46)
+        front += txt(x, y+290, i["day"], 236 if main else 210, ink, fit=262 if main else 230)
+        front += txt(x, y+370, i["month"], 55 if day.rtl else 45, ink, fit=room)+txt(x, y+434, i["year"], 43, ink, 700)
+    front += badge(day, "lunar", a+58, 848, 40)+week_edge(day)
     name = halves(day, x0, a, b, x1, y, size) if day.rtl else word(day, x0, x1, top-24, 118)
-    return svg(s)+head(day, y=40, base=170)+name+svg(front)+labels+foot(day, 1034)
+    return svg(s)+head(day, y=50, base=None, w=290)+name+svg(front)+labels+foot(day, 1034)
 
 
 # ------------------------------------------------------------------------------------------------ 2

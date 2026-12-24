@@ -290,26 +290,29 @@ def week_edge(day, h=9, rest="#1B4192", today=AMBER, gap=5):
 
 
 # ------------------------------------------------------------------------------------------------ ground, head and foot of every card
-def ground(calm, x=-190, y=560, w=1500):
+def ground(calm, x=-190, y=560, w=1500, quiet=("#0A2C5C", "#0D3368"), inside=("#123E7F", "#1A4E99"), fill="#052857"):
     """navy, the map of the mountains, and the letters of the logo (from x, y, w wide) as a window through which the map is seen
-    more clearly. calm: ellipses (x, y, rx, ry) behind the texts, where the lines step back"""
+    more clearly. calm: ellipses (x, y, rx, ry) behind the texts, where the lines step back; quiet, inside: colours of the lines
+    outside and inside the letters; fill: colour of the letters"""
     whole = 'maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1080"'
     soft = "".join(f'<ellipse cx="{a}" cy="{b}" rx="{c}" ry="{d}" fill="url(#calm)"/>' for a, b, c, d in calm)
     return (f'<defs><radialGradient id="gr" gradientUnits="userSpaceOnUse" cx="540" cy="430" r="820"><stop offset="0" stop-color="#04285A"/>'
             f'<stop offset=".55" stop-color="{NAVY}"/><stop offset="1" stop-color="#011531"/></radialGradient>'
             f'<radialGradient id="calm"><stop offset="0" stop-opacity=".8"/><stop offset=".55" stop-opacity=".66"/><stop offset="1" stop-opacity="0"/></radialGradient>'
             f'<mask id="ln" {whole}>{rect(0, 0, 1080, 1080, "#fff")}{soft}</mask><mask id="lt" {whole}>{letters(x, y, w, "#fff")}</mask></defs>'
-            f'{rect(0, 0, 1080, 1080, "url(#gr)")}<g mask="url(#ln)">{contour("#0A2C5C", "#0D3368", 1)}</g>{letters(x, y, w, "#052857")}'
-            f'<g mask="url(#ln)"><g mask="url(#lt)">{contour("#123E7F", "#1A4E99", 1)}</g></g>')
+            f'{rect(0, 0, 1080, 1080, "url(#gr)")}<g mask="url(#ln)">{contour(*quiet, 1)}</g>{letters(x, y, w, fill)}'
+            f'<g mask="url(#ln)"><g mask="url(#lt)">{contour(*inside, 1)}</g></g>')
 
 
-def head(day, y=44, base=174):
+def head(day, y=44, base=174, w=236):
     """the logo hangs by its banner from the upper edge, exactly in the middle (y = upper edge of its letters); below it, on the
-    baseline base, the name of the organisation between two hairlines"""
-    k, u = 236/5110, 5110/323
+    baseline base, the name of the organisation between two hairlines; base=None leaves it out. w = width of the letters"""
+    k, u = w/5110, 5110/323
     logo = (f'<defs>{grad("lg", ORANGE, GOLD)}</defs><g transform="translate({540-2335*k:.2f} {y-40*k:.2f}) scale({k:.5f})">'
             f'<g transform="translate({60-318*u:.1f} {40-87*u:.1f}) scale({u:.4f})">{path(FLAP, "url(#lg)")}</g>'
             f'<g transform="{LOGO["tr"]}">{path(LOGO["letters"], WHITE)}{path(LOGO["he"], "url(#lg)")}</g></g>')
+    if base is None:
+        return svg(logo)
     size, h = (29, 12) if day.rtl else (23, 11)
     w = 30+h*.75
 
