@@ -1,5 +1,6 @@
 """The three date cards. Each one grows out of a piece of the logo or out of the first card of the organisation:
 stroke   the connecting stroke of the weekday becomes the banner of the lunar date
+tail     the same; in English the line is the tail of the Y
 plate    the first card, developed: the weekday on its plate, lines to three cards
 peaks    the peaks of the Hindu Kush, drawn with the banner of the logo"""
 from math import cos, radians
@@ -7,6 +8,7 @@ from math import cos, radians
 from .draw import (AMBER, GOLD, MIDDLE, NAVY, ORANGE, PALE, SLOPE, STROKE, TAB, WHITE, badge, banner, clip, contour, dot, earth, foot, fringe, grad, ground,
                    halves, head, label, letters, line, month_bar, moon, path, rect, ribbon, scaled, shadow, slanted, snap, sun, svg, txt, week_bar,
                    week_edge, word)
+from .lettering import weekday
 
 KINDS = ("solar", "lunar", "greg")                          # in reading order
 CLOTH_MAP = ("#FFC54A", "#FFD070", 1.2, 'opacity=".5"')     # contour lines on amber
@@ -19,9 +21,10 @@ STROKE_SIZE = 22/27
 
 
 # ------------------------------------------------------------------------------------------------ 1
-def stroke(day):
+def stroke(day, tail=False):
     """The banner is a cloth sewn round the connecting stroke of the weekday, lined with white and cut below like the banner of the
-    logo. The threads of every fringe are the days of its month: past days are bright, today's thread is longer."""
+    logo. The threads of every fringe are the days of its month: past days are bright, today's thread is longer.
+    Latin letters do not join: the weekday stands on a line, or (tail) is lettering whose Y runs out into that line"""
     y, size, end = 336 if day.rtl else 350, snap(133), 948  # baseline of the weekday (Latin words stand above it); its size; lower end of the banner
     x0, a, b, x1 = 52, 388, 692, 1028                       # weekday from x0 to x1, banner from a to b
     w, thick = b-a, STROKE*size
@@ -43,7 +46,9 @@ def stroke(day):
         shape = ribbon(x, side_top, side, side_h)
         s += path(shape, "url(#side)")+line(shape, "url(#side_edge)")+fringe(day, kind, x, side_top, side, side_h, PALE, "#2B58B8", AMBER)
 
-    if not day.rtl:                                         # Latin letters do not join: the word stands on the stroke
+    if tail and not day.rtl:
+        s += "".join(path(d, WHITE, f'fill-rule="evenodd" transform="translate({x:.2f} {at:.2f})"') for x, at, d in weekday(day.name, x0, x1, top, thick))
+    elif not day.rtl:
         s += path(slanted(x0, top, x1-x0-thick*TAB, thick), WHITE)
 
     # the cloth: white lining, amber, map, hem with its fold and seam, fringe
@@ -66,7 +71,7 @@ def stroke(day):
         front += txt(x, y+290, i["day"], 236 if main else 210, ink, fit=262 if main else 230)
         front += txt(x, y+370, i["month"], 55 if day.rtl else 45, ink, fit=room)+txt(x, y+434, i["year"], 43, ink, 700)
     front += badge(day, "lunar", a+58, 848, 40)
-    name = halves(day, x0, a, b, x1, y, size) if day.rtl else word(day, x0, x1, top-24, 118)
+    name = halves(day, x0, a, b, x1, y, size) if day.rtl else "" if tail else word(day, x0, x1, top-24, 118)
     group = scaled(svg(s)+name+svg(front)+labels, STROKE_SIZE, 540, 341)
     return svg(back+week_edge(day, 7))+head(day, y=42, base=None, w=226)+group+foot(day, 1022, .86)
 
@@ -185,4 +190,4 @@ def peaks(day):
     return svg(s)+head(day)+name+foot(day, 1038)
 
 
-DESIGNS = {"stroke": stroke, "plate": plate, "peaks": peaks}
+DESIGNS = {"stroke": stroke, "tail": lambda day: stroke(day, True), "plate": plate, "peaks": peaks}

@@ -10,11 +10,11 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT/"standalone"))
 from date_card import make_all  # noqa: E402
-from date_card.designs import DESIGNS  # noqa: E402
 
 DAY = ("2026-12-23", (13, 7, 1448))
 OTHERS = (("2027-01-15", None), ("2027-01-30", None), ("2027-02-08", None))        # first quarter, last quarter, first of Ramadan
 GAP, SHEET = 24, 720
+DESIGNS = ("stroke", "plate", "peaks")
 
 
 def pictures(date, lunar, design, langs):
@@ -47,5 +47,6 @@ if __name__ == "__main__":
     for design, row in zip(DESIGNS, langs):
         for lang, im in zip(("ps", "fa", "en"), row):
             save(f"{design}-{lang}.jpg", small(im, 1080))
+    save("tail-en.jpg", small(pictures(*DAY, "tail", ["en"])[0], 1080))
     save("0-languages.jpg", sheet(langs))
     save("0-other-days.jpg", sheet(days))

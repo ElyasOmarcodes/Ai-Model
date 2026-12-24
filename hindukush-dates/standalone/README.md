@@ -5,10 +5,11 @@
 | ډیزاین | کوډ | مفکوره |
 |---|---|---|
 | کشیده | `stroke` | د ورځې د نوم کشیده د سپوږمیزې نېټې بیرغ کېږي |
+| کشیده، د Y لکۍ | `tail` | لکه `stroke`، خو په انګلیسي کې د بیرغ کرښه د Y توري لکۍ ده. پښتو او فارسي یې له `stroke` سره یو شان دي |
 | کارت | `plate` | د ادارې لومړنی کارت، پرمختللی: د ورځې تخته او درې کارتونه |
 | څوکې | `peaks` | د لوګو له بیرغ څخه د هندوکش درې څوکې |
 
-نمونې په `samples/` کې دي.
+نمونې په `samples/` کې دي. `week-*.jpg` د یوې اونۍ اوه واړه ورځې ښيي: `week-ps`، `week-fa`، `week-en-line` (`stroke`) او `week-en-tail` (`tail`).
 
 ## 1. نصب (یو ځل)
 
@@ -28,8 +29,9 @@ playwright install --with-deps chromium
 ## 2. ژر ازموینه
 
 ```bash
-python run.py                                  # نن (کابل)، درې واړه ډیزاینونه او ژبې
+python run.py                                  # نن (کابل)، ټول ډیزاینونه او ژبې
 python run.py stroke                           # یوازې یو ډیزاین
+python run.py tail                             # انګلیسي کارت، کرښه د Y لکۍ
 python run.py peaks fa en                      # یو ډیزاین، دوه ژبې
 python run.py --date 2026-12-23 --lunar 13     # بله ورځ، او اعلان شوې سپوږمیزه نېټه
 python run.py --ext jpg --size 1080            # کوچنی JPG
@@ -62,7 +64,7 @@ cards = await asyncio.to_thread(make_all, design="stroke", folder=None)
 | نوم | معنا | که ونه لیکل شي |
 |---|---|---|
 | `date` | `datetime.date` یا `"2026-12-23"` | د کابل نننۍ ورځ |
-| `design` | `"stroke"`، `"plate"` یا `"peaks"` | `"stroke"` |
+| `design` | `"stroke"`، `"tail"`، `"plate"` یا `"peaks"` | `"stroke"` |
 | `lunar` | اعلان شوې سپوږمیزه نېټه: یوازې ورځ (`13`) یا پوره (`(13, 7, 1448)`) | په حساب، لاندې وګورئ |
 | `lang` | `"ps"`، `"fa"` یا `"en"` (یوازې `make_card`) | `"ps"` |
 | `out` | د فایل نوم (`.png` یا `.jpg`)، یا `None` د بایټونو لپاره (یوازې `make_card`) | `date.png` |
@@ -93,7 +95,8 @@ cards = await asyncio.to_thread(make_all, design="stroke", folder=None)
 |---|---|
 | `run.py` | د کمانډ له لارې د انځورونو جوړول |
 | `date_card/card.py` | `make_card`، `make_all`، انځور اخیستل |
-| `date_card/designs.py` | درې ډیزاینونه: ځایونه، اندازې، رنګونه |
+| `date_card/designs.py` | ډیزاینونه: ځایونه، اندازې، رنګونه |
+| `date_card/lettering.py` | د انګلیسي ورځو نومونه، د کوډ په زور رسم شوي توري: لوړوالی او پنډوالی ثابت، پلنوالی د نوم له اوږدوالي سره بدلېږي |
 | `date_card/draw.py` | ګډې ټوټې: لوګو، بیرغ، نقشه، سپوږمۍ، تارونه، سر او پای |
 | `date_card/day.py` | درې جنترۍ او د سپوږمۍ بڼه |
 | `date_card/languages.json` | د هرې ژبې ټولې لیکنې، سایټ، پته، ورځې، میاشتې |
