@@ -1,0 +1,62 @@
+{
+  "ps": {
+    "dir": "rtl",
+    "org": "د هندوکش غږ نشراتي اداره",
+    "site": "hindukushpa.com",
+    "handle": "@hindukush_o",
+    "week": ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"],
+    "solar": {
+      "label": "لمریز",
+      "months": ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدي", "دلو", "حوت"]
+    },
+    "lunar": {
+      "label": "سپوږمیز",
+      "months": ["محرم الحرام", "صفر المظفر", "ربیع الاول", "ربیع الثاني", "جمادی الاول", "جمادی الثاني", "رجب المرجب", "شعبان المعظم", "رمضان المبارک", "شوال المکرم", "ذوالقعدة الحرام", "ذوالحجة الحرام"]
+    },
+    "greg": {
+      "label": "زېږدیز",
+      "months": ["جنوري", "فبروري", "مارچ", "اپریل", "می", "جون", "جولای", "اګست", "سپتمبر", "اکتوبر", "نومبر", "دسمبر"]
+    },
+    "week_bar": ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"]
+  },
+  "fa": {
+    "dir": "rtl",
+    "org": "اداره نشراتی صدای هندوکش",
+    "site": "hindokosh.com",
+    "handle": "@s_hindokosh",
+    "week": ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"],
+    "solar": {
+      "label": "شمسی",
+      "months": ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"]
+    },
+    "lunar": {
+      "label": "قمری",
+      "months": ["محرم الحرام", "صفر المظفر", "ربیع الاول", "ربیع الثانی", "جمادی الاول", "جمادی الثانی", "رجب المرجب", "شعبان المعظم", "رمضان المبارک", "شوال المکرم", "ذوالقعدة الحرام", "ذوالحجة الحرام"]
+    },
+    "greg": {
+      "label": "میلادی",
+      "months": ["جنوری", "فبروری", "مارچ", "اپریل", "می", "جون", "جولای", "اگست", "سپتمبر", "اکتوبر", "نومبر", "دسمبر"]
+    },
+    "week_bar": ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"]
+  },
+  "en": {
+    "dir": "ltr",
+    "org": "Voice Of Hindukush Publication Organisation",
+    "site": "hindukushen.com",
+    "handle": "@v_hindukush",
+    "week": ["SATURDAY", "SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
+    "solar": {
+      "label": "Solar Hijri",
+      "months": ["Hamal", "Sawr", "Jawza", "Saratan", "Asad", "Sonbola", "Mizan", "Aqrab", "Qaws", "Jadi", "Dalwa", "Hoot"]
+    },
+    "lunar": {
+      "label": "Lunar Hijri",
+      "months": ["Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Jumada al-Awwal", "Jumada al-Thani", "Rajab", "Shaban", "Ramadan", "Shawwal", "Dhul Qadah", "Dhul Hijjah"]
+    },
+    "greg": {
+      "label": "Gregorian",
+      "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    },
+    "week_bar": ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"]
+  }
+}
