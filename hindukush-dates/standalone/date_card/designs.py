@@ -2,7 +2,9 @@
 stroke   the connecting stroke of the weekday becomes the banner of the lunar date
 plate    the first card, developed: the weekday on its plate, lines to three cards
 peaks    the peaks of the Hindu Kush, drawn with the banner of the logo"""
-from .draw import (AMBER, GOLD, NAVY, ORANGE, PALE, SLOPE, STROKE, TAB, WHITE, badge, banner, clip, contour, dot, earth, foot, fringe, grad, ground,
+from math import cos, radians
+
+from .draw import (AMBER, GOLD, MIDDLE, NAVY, ORANGE, PALE, SLOPE, STROKE, TAB, WHITE, badge, banner, clip, contour, dot, earth, foot, fringe, grad, ground,
                    halves, head, label, letters, line, month_bar, moon, path, rect, ribbon, shadow, slanted, snap, sun, svg, txt, week_bar,
                    week_edge, word)
 
@@ -70,7 +72,9 @@ def plate(day):
     s = ground([(540, 172, 330, 60)])
     s += "<defs>"+shadow("sh", 14, 16, .55)+shadow("sl", 4, 5, .45)+grad("plate", "#2347A6", "#0E2260")+grad("card", "#1F3F98", "#0D205A")
     s += grad("pill", ORANGE, GOLD, to=(-1, 0))+grad("edge", (0, "#8FB0FF", .75), (.5, "#8FB0FF", .12), (1, "#8FB0FF", 0))
-    s += grad("edge_main", (0, GOLD, .95), (.6, GOLD, .55), (1, GOLD))+clip("pl", rect(px, py, pw, ph, "#000", 24))+"</defs>"
+    s += grad("edge_main", (0, GOLD, .95), (.6, GOLD, .55), (1, GOLD))+clip("pl", rect(px, py, pw, ph, "#000", 24))
+    s += grad("down", (0, "#fff"), (1, "#000"), box=(0, 674, 0, 714))                        # Sun, Moon and Earth fade before the month begins
+    s += f'<mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1080">{rect(0, 0, 1080, 1080, "url(#down)")}</mask></defs>'
 
     # lines from the plate to the cards
     y, bend = py+ph/2, 24
@@ -92,22 +96,22 @@ def plate(day):
     for kind, (x, y, w, h) in zip(KINDS, day.cols(boxes)):
         i, main, mid = day[kind], kind == "lunar", x+w/2
         strip = 84 if main else 72
-        s += clip("c"+kind, rect(x, y, w, h, "#000", 28))+f'<g filter="url(#sh)">{rect(x, y, w, h, "url(#card)", 28)}</g><g clip-path="url(#c{kind})">'
+        s += clip("c"+kind, rect(x, y, w, h, "#000", 28))+f'<g filter="url(#sh)">{rect(x, y, w, h, "url(#card)", 28)}</g><g clip-path="url(#c{kind})"><g mask="url(#fade)">'
         if kind == "solar":
-            s += sun(mid, 604, 126, "#2A4FB2", day.dates[kind][1], "#3F69D2", 62, (8, 24), 'opacity=".62"')
+            s += sun(mid, 597, 117, "#2A4FB2", day.dates[kind][1], "#3F69D2", 62, (8, 24), 'opacity=".62"')
         elif main:
             s += moon(mid, 596, 134, day.phase, ("#2A4FB4", "#2447A6", "#1D3D96"), ("#132C73", "#11296D", "#0F2667"), 'opacity=".75"')
         else:
             s += earth(mid, 604, 126, "#23459F", "#2F56BA", "#2F56BA", 'opacity=".75"')
-        s += rect(x, y+h-strip, w, strip, "url(#pill)" if main else "#2C4C98")
+        s += "</g>"+rect(x, y+h-strip, w, strip, "url(#pill)" if main else "#2C4C98")
         s += path(f"M{x} {y+h}L{x+strip*.7:.1f} {y+h-strip}h{w*.34:.1f}l{-strip*.7:.1f} {strip}z", WHITE, f'opacity="{.16 if main else .07}"')+"</g>"
         s += rect(x+.75, y+.75, w-1.5, h-1.5, "none", 27.25, 'stroke="url(#{})" stroke-width="{}"'.format(*(("edge_main", 2.5) if main else ("edge", 1.5))))
 
         # the amber tab with the name of the calendar, hanging on the line from the plate
         tw, th = ((206, 58) if main else (178, 52)) if day.rtl else ((222, 56) if main else (194, 50))
-        s += f'<g filter="url(#sl)">{rect(mid-tw/2, y-th/2, tw, th, "url(#pill)", 12)}</g>'+dot(mid, y-th/2, 8, WHITE)+dot(mid, y-th/2, 3.6, NAVY)
+        s += f'<g filter="url(#sl)">{rect(mid-tw/2, y-th/2, tw, th, "url(#pill)", 12)}</g>'+dot(mid, y-th/2-3, 8, WHITE)+dot(mid, y-th/2-3, 3.6, NAVY)
         small = (32 if main else 29) if day.rtl else (26 if main else 24)
-        labels += label(mid, y+(11 if day.rtl else 9), i["label"], small, NAVY, badge(day, kind), 40 if main else 36, 9)
+        labels += label(mid, y+MIDDLE[day.rtl]*small, i["label"], small, NAVY, badge(day, kind), 40 if main else 36, 9)
 
         s += txt(mid, 672, i["day"], 236 if main else 200, AMBER if main else WHITE, fit=w-40)
         s += txt(mid, 740, i["month"], (50 if main else 46) if day.rtl else (43 if main else 39), fit=w-36)
@@ -150,7 +154,7 @@ def peaks(day):
         if kind == "solar":
             s += sun(sx, sy, 76, AMBER, day.dates[kind][1], WHITE)
         elif main:
-            s += moon(sx, sy-6, 60, day.phase)
+            s += moon(sx, sy-6-18*(1+cos(radians(day.phase))), 60, day.phase)               # a crescent stands free in the sky
         else:
             s += earth(sx, sy, 58)
         s += clip("k"+kind, path(shape, "#000"))
@@ -166,8 +170,8 @@ def peaks(day):
         ink = NAVY if main else WHITE
         s += txt(x, 634 if main else 661, i["label"], 36 if day.rtl else 30, NAVY if main else AMBER, 700)
         s += txt(x, 824, i["day"], 236 if main else 196, ink, fit=310)
-        s += txt(x, 887, i["month"], 50 if day.rtl else 42, ink, fit=300)+txt(x, 941, i["year"], 38, ink, 700)
-        s += month_bar(day, kind, x-140, 978, 280, *((NAVY, "#FFC95C", WHITE) if main else (PALE, "#24489E", AMBER)), 14)
+        s += txt(x, 887, i["month"], 50 if day.rtl else 42, ink, fit=300)+txt(x, 943, i["year"], 38, ink, 700)
+        s += month_bar(day, kind, x-140, 979, 280, *((NAVY, "#FFC95C", WHITE) if main else (PALE, "#24489E", AMBER)), 14)
     s += rect(0, 1002, 1080, 78, NAVY)+rect(0, 1002, 1080, 1.5, "#1D4390")+week_edge(day)
     name = word(day, 160, 920, 314, 136) if day.rtl else word(day, 110, 970, 314, 122)
     return svg(s)+head(day)+name+foot(day, 1038)

@@ -138,11 +138,16 @@ def txt(x, y, s, size, color=WHITE, weight=900, fit=None):
             f'font-family:Modam;font-size:{size}px;font-weight:{weight};fill:{color};white-space:pre">{escape(s)}</text>')
 
 
+MIDDLE = {True: .24, False: .33}                            # height of the visual middle of a text above its baseline, in em: rtl, Latin
+
+
 def label(x, y, s, size, color, icon, side, gap=11):
-    """icon and text as one group on the baseline y, centred on x"""
-    pic = f'<svg width="{side}" height="{side}" viewBox="-100 -100 200 200" style="flex:none;overflow:visible;margin-top:{size*.12:.1f}px">{icon}</svg>'
+    """icon and text as one group on the baseline y, centred on x; the middle of the icon stands at the visual middle of the text"""
+    rtl = is_rtl(s)
+    pic = (f'<svg width="{side}" height="{side}" viewBox="-100 -100 200 200" style="flex:none;overflow:visible;margin-top:{(.63-2*MIDDLE[rtl])*size:.1f}px">'
+           f'{icon}</svg>')
     return (f'<div class="a" style="left:{x-250}px;width:500px;top:{y-.815*size:.2f}px;height:{size}px;display:flex;justify-content:center;align-items:center;'
-            f'gap:{gap}px;direction:{"rtl" if is_rtl(s) else "ltr"};font:700 {size}px/1 Modam;color:{color};white-space:nowrap">{pic}<span>{escape(s)}</span></div>')
+            f'gap:{gap}px;direction:{"rtl" if rtl else "ltr"};font:700 {size}px/1 Modam;color:{color};white-space:nowrap">{pic}<span>{escape(s)}</span></div>')
 
 
 # where the connecting stroke of a weekday is drawn out
@@ -193,11 +198,13 @@ def contour(fine, bold, w=1.1, extra=""):
             f'<path d="{REAL["map"]["bold"]}" stroke="{bold}" stroke-width="{w*1.9:.2f}"/></g>')
 
 
-def moon(x, y, r, phase, lit=("#FFF4DA", "#EADBB4", "#D2BF90"), dark=("#15346F", "#112D63", "#0E2857"), extra=""):
+def moon(x, y, r, phase, lit=("#FFF4DA", "#EADBB4", "#D2BF90"), dark=("#15346F", "#112D63", "#0E2857"), extra="", least=30):
     """phase in degrees: 0 new, 90 first quarter (right side lit, as seen from Kabul), 180 full, 270 last quarter.
-    lit = land, shallow seas, deep seas; dark = the same on the night side, faint as in earthshine"""
+    lit = land, shallow seas, deep seas; dark = the same on the night side, faint as in earthshine.
+    least: the crescent is never drawn thinner than at this angle, so that it can be seen"""
+    phase = min(max(phase % 360, least), 360-least)
     k = cos(radians(phase))                                 # +1 new .. -1 full
-    side = 1 if phase % 360 < 180 else 0
+    side = 1 if phase < 180 else 0
     day = f"M0 -100A100 100 0 0 {side} 0 100A{abs(k)*100:.2f} 100 0 0 {side if k < 0 else 1-side} 0 -100Z"
     name = f"m{round(x)}{round(y)}{round(r)}"
     deep, shallow = REAL["moon"]["seas"]
@@ -223,7 +230,7 @@ def earth(x, y, r, sea="#1D44A0", land="#BFD0F7", grid="#4568C4", extra=""):
 def badge(day, kind, x=0, y=0, r=100, back=NAVY):
     """round badge of a calendar: the Sun, today's Moon or the Earth"""
     pic = {"solar": lambda: sun(0, 0, 80, AMBER, day.dates["solar"][1], WHITE, 52, (13, 28)),
-           "lunar": lambda: moon(0, 0, 76, day.phase),
+           "lunar": lambda: moon(0, 0, 76, day.phase, least=40),
            "greg": lambda: earth(0, 0, 78, "#2A56BE", "#D5E1FF", "#5C80DA")}[kind]()
     return f'<g transform="translate({x:g} {y:g}) scale({r/100:.4f})">{dot(0, 0, 100, back)}{pic}</g>'
 
@@ -318,8 +325,11 @@ def head(day, y=44, base=174):
 
 def foot(day, y=1036):
     """site | handle | icons, always left to right, around the height y"""
-    chip = "width:38px;height:38px;border-radius:11px;background:#16377C;display:grid;place-items:center"
-    chips = "".join(f'<span style="{chip}"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="{d}"/></svg></span>' for d in SOCIAL.values())
+    def chip(icon):
+        return (f'<span style="width:38px;height:38px;border-radius:11px;background:#16377C;display:grid;place-items:center">'
+                f'<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff">{icon}</svg></span>')
+    globe = '<g fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20"/></g>'
     return (f'<div class="a" style="left:0;width:1080px;top:{y-30}px;height:60px;display:flex;justify-content:center;align-items:center;gap:20px;direction:ltr;color:#fff;white-space:nowrap">'
-            f'<span style="font:700 26px/1 Modam">{day.t["site"]}</span><i style="width:3px;height:30px;background:{AMBER};transform:skewX(-23deg)"></i>'
-            f'<span style="font:400 24px/1 Modam">{day.t["handle"]}</span><span style="display:flex;gap:8px">{chips}</span></div>')
+            f'<span style="display:flex;align-items:center;gap:14px;font:700 26px/1 Modam">{chip(globe)}{day.t["site"]}</span>'
+            f'<i style="width:3px;height:30px;background:{AMBER};transform:skewX(-23deg)"></i>'
+            f'<span style="display:flex;align-items:center;gap:8px;font:400 24px/1 Modam"><span style="margin-right:8px">{day.t["handle"]}</span>{"".join(chip(path(d, WHITE)) for d in SOCIAL.values())}</span></div>')

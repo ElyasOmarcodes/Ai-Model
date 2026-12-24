@@ -76,7 +76,9 @@ class Day:
     """week: 0 = Saturday .. 6 = Friday; every date is (day, month, year); phase in degrees"""
 
     def __init__(self, lang, week, solar, lunar, greg, phase):
-        self.t, self.week, self.phase = LANGS[lang], week, phase
+        self.t, self.week = LANGS[lang], week
+        # around the new Moon the announced month decides: its first days show the young crescent, its last days the old one
+        self.phase = 1 if lunar[0] < 4 and phase > 180 else 359 if lunar[0] > 26 and phase < 180 else phase
         self.rtl, self.name = self.t["dir"] == "rtl", self.t["week"][week]
         self.dates = {"solar": tuple(solar), "lunar": tuple(lunar), "greg": tuple(greg)}
 

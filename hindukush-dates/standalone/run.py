@@ -19,8 +19,11 @@ p.add_argument("--size", type=int, default=2160, help="width and height in pixel
 a = p.parse_args()
 if wrong := set(a.what)-{*DESIGNS, *LANGS}:
     p.error(f"unknown: {' '.join(sorted(wrong))}")
+langs = [k for k in LANGS if k in a.what] or list(LANGS)
 output = Path(__file__).resolve().parent/"output"
-for design in [k for k in DESIGNS if k in a.what] or DESIGNS:
-    langs = [k for k in LANGS if k in a.what] or list(LANGS)
-    for path in make_all(a.date, design, a.lunar, output/design, a.ext, langs, a.size).values():
-        print(path)
+try:
+    for design in [k for k in DESIGNS if k in a.what] or DESIGNS:
+        for path in make_all(a.date, design, a.lunar, output/design, a.ext, langs, a.size).values():
+            print(path)
+except (ValueError, FileNotFoundError) as e:
+    p.error(str(e))
