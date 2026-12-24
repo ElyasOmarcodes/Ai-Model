@@ -91,7 +91,7 @@ def make_card(date=None, lang="ps", design="stroke", lunar=None, out="date.png",
     One card.
     date    a datetime.date, "2026-12-23", or None for today in Kabul
     lang    "ps", "fa" or "en"
-    design  "stroke", "tail" (stroke with the drawn English weekday), "plate" or "peaks"
+    design  "stroke", "tail" (stroke with the drawn English weekday), "level" (stroke with level banners), "plate" or "peaks"
     lunar   the announced lunar day (13) or whole date (13, 7, 1448); None = by reckoning, which may be a day off
     out     .png / .jpg path (the path is returned), or None to get the PNG as bytes
     size    width and height in pixels

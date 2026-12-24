@@ -3,6 +3,7 @@
 python run.py                         today in Kabul, all designs, all three languages
 python run.py stroke fa               only this design and this language
 python run.py tail                    the English card whose line is the tail of the Y
+python run.py level                   the cards with a level lower edge
 python run.py --date 2026-12-23 --lunar 13 --ext jpg --size 1080
 python run.py video ps                the film (needs ffmpeg), 1080 x 1080 and 60 pictures per second
 python run.py video --fps 30          all three languages, smaller files

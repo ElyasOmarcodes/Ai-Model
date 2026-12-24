@@ -1,13 +1,15 @@
-"""The three date cards. Each one grows out of a piece of the logo or out of the first card of the organisation:
+"""The date cards. Each one grows out of a piece of the logo or out of the first card of the organisation:
 stroke   the connecting stroke of the weekday becomes the banner of the lunar date
 tail     the same; in English the line is the tail of the Y
+level    the same with level banners: both lower corners alike
 plate    the first card, developed: the weekday on its plate, lines to three cards
 peaks    the peaks of the Hindu Kush, drawn with the banner of the logo"""
 from math import cos, radians
 
 from .draw import (AMBER, GOLD, MIDDLE, NAVY, ORANGE, PALE, SLOPE, STROKE, TAB, WHITE, badge, banner, clip, contour, dot, earth, foot, fringe, grad, ground,
-                   halves, head, label, letters, line, month_bar, moon, path, rect, ribbon, scaled, shadow, slanted, snap, sun, svg, txt, week_bar,
+                   halves, head, label, letters, line, month_bar, moon, panel, panel_edge, path, rect, scaled, shadow, slanted, snap, sun, svg, txt, week_bar,
                    week_edge, word)
+from .draw import ribbon as slope
 from .lettering import weekday
 
 KINDS = ("solar", "lunar", "greg")                          # in reading order
@@ -18,21 +20,24 @@ SOFT = 'opacity=".2"'                                    # the same, quieter: fo
 # size of the weekday with its three banners on the stroke card. 27 px is the thickness of the stroke, so n/27 keeps it a whole
 # number of pixels: 20/27 is smaller, 24/27 larger
 STROKE_SIZE = 22/27
+LEVEL = (572, 482, 504, 14)                                 # level banners: lower end of the banner, of the two beside it, middle of the Moon, all below the weekday; whole group lower
 
 
 # ------------------------------------------------------------------------------------------------ 1
-def stroke_group(inner):
-    """the weekday with its banners is drawn at 27/27 and made as large as STROKE_SIZE says"""
-    return scaled(inner, STROKE_SIZE, 540, 341)
+def stroke_group(inner, down=0):
+    """the weekday with its banners is drawn at 27/27 and made as large as STROKE_SIZE says; down = so many pixels lower"""
+    return scaled(inner, STROKE_SIZE, 540, 341+down/(1-STROKE_SIZE))
 
 
-def stroke_parts(day, tail=False):
+def stroke_parts(day, tail=False, level=False):
     """All pieces of the stroke card, each at its place. stroke() lays them one on another; the film (film.py) moves every one of them"""
-    y, size, end = 336 if day.rtl else 350, snap(133), 948  # baseline of the weekday (Latin words stand above it); its size; lower end of the banner
+    y, size = 336 if day.rtl else 350, snap(133)            # baseline of the weekday (Latin words stand above it); its size
+    end, low_end = (y+LEVEL[0], y+LEVEL[1]) if level else (948, 920)                        # lower ends of the banner and of the two beside it
+    ribbon = panel if level else slope                      # shape of the banners
     x0, a, b, x1 = 52, 388, 692, 1028                       # weekday from x0 to x1, banner from a to b
     w, thick = b-a, STROKE*size
     top = y-thick
-    left, right, side, side_top, side_h = 64, 728, 288, y+28, 892-y
+    left, right, side, side_top, side_h = 64, 728, 288, y+28, low_end-y-28
     low = (0, side_top, 0, side_top+side_h)
     p = {"measures": dict(y=y, end=end, x0=x0, a=a, b=b, x1=x1, thick=thick, top=top)}
     s = shadow("sh", 12, 14, .5)+shadow("sl", 3, 3, .5)
@@ -76,16 +81,17 @@ def stroke_parts(day, tail=False):
             "x": x, "label": txt(x, y+94, i["label"], small, NAVY, 700) if main else label(x, y+94, i["label"], small, AMBER, badge(day, kind, back="#12336F"), 46),
             "day": lambda n, x=x, main=main, ink=ink: txt(x, y+290, n, 236 if main else 210, ink, fit=262 if main else 230),
             "month": txt(x, y+370, i["month"], 55 if day.rtl else 45, ink, fit=room), "year": txt(x, y+434, i["year"], 43, ink, 700)}
-    p["moon"] = (a+58, 848, 40)                             # place and radius of the badge with the Moon of that night
+    p["moon"] = (540, y+LEVEL[2], 40) if level else (a+58, 848, 40)                             # place and radius of the badge with the Moon of that night
     return p
 
 
-def stroke(day, tail=False):
+def stroke(day, tail=False, level=False):
     """The banner is a cloth sewn round the connecting stroke of the weekday, lined with white and cut below like the banner of the
     logo. The threads of every fringe are the days of its month: past days are bright, today's thread is longer.
-    Latin letters do not join: the weekday stands on a line, or (tail) is lettering whose Y runs out into that line"""
-    p = stroke_parts(day, tail)
-    back = {kind: fringe(day, kind, *box, *tones) for kind, (box, tones) in p["ribbons"].items()}
+    Latin letters do not join: the weekday stands on a line, or (tail) is lettering whose Y runs out into that line.
+    level: the banners end in a level edge with two equal corners, and the Moon stands in the middle below the year"""
+    p, edge = stroke_parts(day, tail, level), dict(edge=panel_edge, inset=20) if level else {}
+    back = {kind: fringe(day, kind, *box, *tones, **edge) for kind, (box, tones) in p["ribbons"].items()}
     s = p["defs"]+"".join(p["sides"][k]+back[k] for k in ("solar", "greg"))+p["line"]+p["cloth"]()+back["lunar"]
     front, labels = p["shades"], ""
     for kind, i in p["texts"].items():
@@ -95,7 +101,7 @@ def stroke(day, tail=False):
             labels += i["label"]
         front += i["day"](day[kind]["day"])+i["month"]+i["year"]
     front += badge(day, "lunar", *p["moon"])
-    return svg(p["ground"]()+week_edge(day, 7))+head(day, y=42, base=None, w=226)+stroke_group(svg(s)+p["name"]+svg(front)+labels)+foot(day, 1022, .86)
+    return svg(p["ground"]()+week_edge(day, 7))+head(day, y=42, base=None, w=226)+stroke_group(svg(s)+p["name"]+svg(front)+labels, LEVEL[3] if level else 0)+foot(day, 1022, .86)
 
 
 # ------------------------------------------------------------------------------------------------ 2
@@ -212,4 +218,4 @@ def peaks(day):
     return svg(s)+head(day)+name+foot(day, 1038)
 
 
-DESIGNS = {"stroke": stroke, "tail": lambda day: stroke(day, True), "plate": plate, "peaks": peaks}
+DESIGNS = {"stroke": stroke, "tail": lambda day: stroke(day, True), "level": lambda day: stroke(day, level=True), "plate": plate, "peaks": peaks}

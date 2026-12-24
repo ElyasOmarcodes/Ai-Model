@@ -118,6 +118,16 @@ def ribbon_edge(x, y, w, h):
     return height
 
 
+def panel(x, y, w, h, r=20):
+    """straight above, below a level edge with two equal corners"""
+    return f"M{x} {y}H{x+w}V{y+h-r}A{r} {r} 0 0 1 {x+w-r} {y+h}H{x+r}A{r} {r} 0 0 1 {x} {y+h-r}Z"
+
+
+def panel_edge(x, y, w, h):
+    """the lower edge of that panel between its corners as a function: position across -> height"""
+    return lambda v: y+h
+
+
 def slanted(x, y, w, h, k=TAB):
     """a slanted tab whose lower edge runs from x to x+w"""
     return f"M{x+h*k:.1f} {y}H{x+w+h*k:.1f}L{x+w:.1f} {y+h}H{x}Z"
@@ -271,18 +281,18 @@ def month_bar(day, kind, x, y, w, past, rest, today, h=16, gap=3.4, grow=5):
     return s
 
 
-def threads(day, kind, x, y, w, h, thick=4.4, inset=3, gap=5):
+def threads(day, kind, x, y, w, h, thick=4.4, inset=3, gap=5, edge=ribbon_edge):
     """upper ends of the threads along the lower edge of a ribbon, one for each day of the month: (x, height left, height right)"""
-    n, edge = day.length(kind), ribbon_edge(x, y, w, h)
+    n, edge = day.length(kind), edge(x, y, w, h)
     step = (w-2*inset-thick)/(n-1)
     places = [x+inset+(n-1-i if day.rtl else i)*step for i in range(n)]
     return [(x0, edge(x0)+gap, edge(x0+thick)+gap) for x0 in places]
 
 
-def fringe(day, kind, x, y, w, h, past, rest, today, size=17, grow=12, thick=4.4):
+def fringe(day, kind, x, y, w, h, past, rest, today, size=17, grow=12, thick=4.4, inset=3, edge=ribbon_edge):
     """the fringe of a ribbon: one thread for each day of the month; today's thread is longer"""
     now, s = day.dates[kind][0]-1, ""
-    for i, (x0, a, b) in enumerate(threads(day, kind, x, y, w, h, thick)):
+    for i, (x0, a, b) in enumerate(threads(day, kind, x, y, w, h, thick, inset, edge=edge)):
         long = size+(grow if i == now else 0)
         s += path(f"M{x0:.2f} {a:.2f}L{x0+thick:.2f} {b:.2f}V{a+long:.2f}h{-thick}z", _tone(i, now, past, rest, today))
     return s
