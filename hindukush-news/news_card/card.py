@@ -7,11 +7,13 @@ from contextlib import contextmanager
 from pathlib import Path
 from queue import Empty, SimpleQueue
 
-from .designs import DESIGNS
+from .designs import DESIGNS as FIRST
+from .looks import LOOKS
 from .draw import FONTS, HERE, NAVY
 from .news import LANGS, News
 from .photo import Photo
 
+DESIGNS = {**FIRST, **LOOKS}
 SIDE = 1080                                                 # all positions in the designs count on this size
 LAYOUT = (HERE/"assets"/"layout.js").read_text(encoding="utf-8")
 
@@ -78,7 +80,7 @@ def make_news(photo, headline, source, lang="ps", region="afghanistan", place=No
     region    the map: "afghanistan", "middle_east", "asia", "europe", "africa", "america" or "world"
     place     where it happened: a province, a country or a place in places.json in any of the three languages, "SYR", (lon, lat),
               (name, lon, lat), or None
-    design    "plate" (royal blue) or "card" (white)
+    design    "plate" (royal blue), "card" (white), or one of the looks: "horizon", "spot", "desk", "sheet", ... (README.md shows all of them)
     out       .jpg / .png path (the path is returned), or None to get the JPG as bytes
     size      width and height in pixels
     focus     the point of the photo that matters most, (.5, .3) = in the middle, in the upper third; None = it is found

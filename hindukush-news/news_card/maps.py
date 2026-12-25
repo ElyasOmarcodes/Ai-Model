@@ -14,6 +14,12 @@ LANGS = json.loads((HERE/"languages.json").read_text(encoding="utf-8"))
 CENTRE = {"afghanistan": (67.2, 33.9), "middle_east": (45, 29), "asia": (92, 34), "europe": (18, 52), "africa": (18, 3), "america": (-88, 12)}
 
 
+@lru_cache(None)
+def atlas(large=False):
+    """the outlines of all maps; large: the finer ones for a map that fills the card"""
+    return json.loads((HERE/"assets"/"large"/"maps.json").read_text(encoding="utf-8")) if large else DATA
+
+
 def project(lon, lat, centre=None):
     """degrees -> x to the right, y down. Around a centre: Lambert's equal-area projection; the whole world: Equal Earth"""
     if centre is None:
@@ -85,11 +91,11 @@ def find(place, lang):
 
 
 @lru_cache(None)
-def _countries(region):
+def _countries(region, large=False):
     """the outlines of the countries on the map of a region, each with the box around it, not yet enlarged"""
-    out = []
-    for c in DATA["around"].get(region, DATA)["countries"]:
-        for r in DATA["countries"][c]["shape"]:
+    out, data = [], atlas(large)
+    for c in data["around"].get(region, data)["countries"]:
+        for r in data["countries"][c]["shape"]:
             p = [project(r[i], r[i+1], CENTRE.get(region)) for i in range(0, len(r), 2)]
             x, y = zip(*p)
             out.append((min(x), min(y), max(x), max(y), p))
@@ -99,9 +105,11 @@ def _countries(region):
 class Map:
     """a region drawn as large as fits into the box x, y, w, h. part: the province in which the pin stands, or on the maps of larger regions the country"""
 
-    def __init__(self, region, x, y, w, h, pin=None, high=0, land=None):
-        """pin, high: the place of a pin and its height; map and pin together then stand in the middle of the box. land: the letters of its country"""
-        self.region, self.rings, self.centre, self.window = region, DATA["regions"][region], CENTRE.get(region), (x, y, w, h)
+    def __init__(self, region, x, y, w, h, pin=None, high=0, land=None, large=False):
+        """pin, high: the place of a pin and its height; map and pin together then stand in the middle of the box. land: the letters of its country.
+        large: with the finer outlines and mountains, for a map as large as the card"""
+        self.data, self.large = atlas(large), large
+        self.region, self.rings, self.centre, self.window = region, self.data["regions"][region], CENTRE.get(region), (x, y, w, h)
         flat = [project(r[i], r[i+1], self.centre) for r in self.rings for i in range(0, len(r), 2)]
         (x0, x1), (y0, y1) = [(min(v), max(v)) for v in zip(*flat)]
         self.k = min(w/(x1-x0), h/(y1-y0))
@@ -113,7 +121,7 @@ class Map:
             c, d = min(self.box[1], py-high), max(self.box[1]+self.box[3], py)
             k = min(1, w/(b-a), h/(d-c)) if b-a > w or d-c > h else 1
             if k < .999:
-                self.__init__(region, x+w*(1-k)/2, y+h*(1-k)/2, w*k, h*k)
+                self.__init__(region, x+w*(1-k)/2, y+h*(1-k)/2, w*k, h*k, large=large)
                 self.window = x, y, w, h
                 px, py = self.at(*pin)
                 a, b = min(self.box[0], px-.35*high), max(self.box[0]+self.box[2], px+.35*high)
@@ -123,9 +131,9 @@ class Map:
             self.box = self.box[0]+mx, self.box[1]+my, *self.box[2:]
         self.pin, self.high, self.part = pin, high, None
         if pin and region == "afghanistan":
-            self.part = _home(pin, [p["shape"] for p in DATA["provinces"]], .2)
+            self.part = _home(pin, [p["shape"] for p in self.data["provinces"]], .2)
         elif pin:
-            self.part = DATA["countries"][land]["shape"] if land else _home(pin, [c["shape"] for c in DATA["countries"].values()], 1)
+            self.part = self.data["countries"][land]["shape"] if land else _home(pin, [c["shape"] for c in self.data["countries"].values()], 1)
 
     def nearer(self, want=42, free=460, most=2.2):
         """On the maps of large regions a country can be very small, or hidden behind the pin. The map comes nearer until the country is `want` wide and
@@ -169,7 +177,7 @@ class Map:
         """the borders of the countries that touch the window x, y, w, h"""
         a, b, c, d = (x-self.dx)/self.k, (y-self.dy)/self.k, (x+w-self.dx)/self.k, (y+h-self.dy)/self.k
         return "".join("M"+"L".join(f"{u*self.k+self.dx:.1f} {v*self.k+self.dy:.1f}" for u, v in p)+"Z"
-                       for x0, y0, x1, y1, p in _countries(self.region) if x0 < c and x1 > a and y0 < d and y1 > b)
+                       for x0, y0, x1, y1, p in _countries(self.region, self.large) if x0 < c and x1 > a and y0 < d and y1 > b)
 
     def beyond(self):
         """does the country of the pin reach far out of the region, like Russia out of Europe?"""
@@ -179,4 +187,4 @@ class Map:
 
     def parts(self):
         """the outlines of all provinces (only Afghanistan has them)"""
-        return "".join(self.path(p["shape"]) for p in DATA["provinces"]) if self.region == "afghanistan" else ""
+        return "".join(self.path(p["shape"]) for p in self.data["provinces"]) if self.region == "afghanistan" else ""

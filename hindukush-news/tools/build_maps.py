@@ -1,6 +1,7 @@
 """Natural Earth (public domain, naturalearthdata.com) -> news_card/assets/maps.json
 
     python tools/build_maps.py FOLDER_WITH_THE_GEOJSON_FILES
+    python tools/build_maps.py FOLDER_WITH_THE_GEOJSON_FILES large      -> news_card/assets/large/maps.json: the same, much finer, for maps as large as the card
 
 Needs ne_10m_admin_0_countries, ne_50m_admin_0_countries, ne_10m_admin_0_disputed_areas, ne_10m_admin_1_states_provinces and
 ne_10m_populated_places_simple (.geojson) and the Python package shapely.
@@ -14,7 +15,9 @@ from shapely import make_valid
 from shapely.geometry import MultiPolygon, Point, Polygon, box, shape
 from shapely.ops import nearest_points, unary_union
 
-SOURCE, OUT = Path(sys.argv[1]), Path(__file__).resolve().parents[1]/"news_card"/"assets"/"maps.json"
+SOURCE, LARGE = Path(sys.argv[1]), "large" in sys.argv[2:]
+OUT = Path(__file__).resolve().parents[1]/"news_card"/"assets"/("large/maps.json" if LARGE else "maps.json")
+FINER = 5 if LARGE else 1                                   # so many times finer than the small maps
 MIDDLE_EAST = "TUR SYR LBN ISR PSX JOR IRQ IRN KWT SAU BHR QAT ARE OMN YEM EGY CYP CYN".split()
 
 # the land around each region, for maps that show it among its neighbours: boxes (lon, lat, lon, lat) larger than those maps, detail, least island
@@ -43,6 +46,7 @@ def read(name, keep=lambda p: True):
 
 def rings(geometry, detail, least=0):
     """[[lon, lat, lon, lat, ...], ...]: outer and inner rings, simplified; islands smaller than `least` square degrees are left out"""
+    detail, least = detail/FINER, least/FINER
     geometry = geometry.simplify(detail)
     parts = [p for p in getattr(geometry, "geoms", [geometry]) if p.geom_type == "Polygon"]
     biggest = max(p.area for p in parts)
@@ -58,6 +62,8 @@ def rings(geometry, detail, least=0):
 def main():
     fine = read("ne_10m_admin_0_countries", lambda p: p["CONTINENT"] in ("Asia", "Europe", "Africa"))
     facts = {p["ADM0_A3"]: (p, g) for p, g in read("ne_50m_admin_0_countries", lambda p: p["ADM0_A3"] != "ATA")}
+    if LARGE:                                               # Afghanistan and its neighbours in full detail, so that no border is drawn twice
+        facts.update({p["ADM0_A3"]: (p, g.simplify(.002)) for p, g in fine if p["ADM0_A3"] in ("AFG", "IRN", "PAK", "TKM", "UZB", "TJK")})
     argued = read("ne_10m_admin_0_disputed_areas")
     for held_by, owner, names, inside in (("RUS", "UKR", ["Crimea"], (34.1, 45.2)), ("ISR", "SYR", ["Golan Heights", "UNDOF Zone"], (35.78, 33.0)),
                                           ("MAR", "SAH", ["Morocco"], (-13, 27.1)), ("SOL", "SOM", None, (44.06, 9.56)), ("CYN", "CYP", ["Cyprus U.N. Buffer Zone"], (33.3, 35.3))):
@@ -112,6 +118,7 @@ def main():
             inner = next(v for v in (drawn.buffer(-d) for d in (.06, .02, .005, 0)) if not v.is_empty)
             at = [round(v, 3) for v in nearest_points(inner, Point(at))[0].coords[0]]
         countries[code] = {"name": [p["NAME_EN"], p["NAME_FA"]], "at": at, "shape": r}
+    OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps({"regions": regions, "around": around, "provinces": provinces, "countries": countries}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(OUT.stat().st_size//1024, "KB", {k: sum(map(len, v))//2 for k, v in regions.items()}, sum(sum(map(len, c["shape"]))//2 for c in countries.values()))
 

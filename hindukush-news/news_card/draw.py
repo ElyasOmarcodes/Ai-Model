@@ -120,16 +120,22 @@ def contour(fine, bold, w=1.1, extra=""):
 
 
 @lru_cache(None)
-def _slopes(region):
+def _relief(large):
+    """where the pictures of the mountains lie"""
+    return _read("large/relief.json") if large else RELIEF
+
+
+@lru_cache(None)
+def _slopes(region, large=False):
     """light (-1 .. 1) and height (in metres) of a region"""
-    read = lambda name: cv2.imread(str(HERE/"assets"/"relief"/f"{name}.webp"), 0).astype(np.float32)
+    read = lambda name: cv2.imread(str(HERE/"assets"/("large" if large else "relief")/f"{name}.webp"), 0).astype(np.float32)
     v, h = read(region)/127.5-1, read(region+"-high")*6000/255
     return v, cv2.resize(h, v.shape[::-1], interpolation=cv2.INTER_LINEAR)
 
 
 def terrain(m, colours, name, win, rings=None, scale=2, strength=1.35, snow=(3600, 5400)):
     """the real mountains of a map, lit from the upper left, within its region or within other rings (a province, a country), as far as the window win shows them"""
-    at, (v, h), shape = RELIEF[m.region], _slopes(m.region), m.points(rings or m.rings)
+    at, (v, h), shape = _relief(m.large)[m.region], _slopes(m.region, m.large), m.points(rings or m.rings)
     k, x, y = at["step"]*m.k, at["x"]*m.k+m.dx, at["y"]*m.k+m.dy                    # size of a pixel of the relief on the card, and where the relief begins
     xs, ys = [p[0] for r in shape for p in r], [p[1] for r in shape for p in r]
     a, b = max(0, floor((max(win[0], min(xs))-x)/k)-1), min(v.shape[1], ceil((min(win[0]+win[2], max(xs))-x)/k)+1)
@@ -186,17 +192,17 @@ def tag(news, x, y, h=58, size=27):
     return f'<div class="a" style="{side}:{m:g}px;top:{y:g}px">{_said(news, he(size*1.34, NAVY), size, 13, look)}</div>'
 
 
-def headline(news, room, size, least, lines=4, color=WHITE, strong=AMBER):
+def headline(news, room, size, least, lines=4, color=WHITE, strong=AMBER, center=False, words=None):
     """The headline. layout.js finds the lines: as large as possible, good places to break, even lengths; and the distance between them,
-    so that no dot of one line touches the next. room: the height that source and headline may take together"""
-    data = json.dumps(dict(words=news.words, room=room, size=size, least=least, lines=lines, leading=1.36 if news.rtl else 1.24), ensure_ascii=False)
-    return f'<div class="head" data-headline="{escape(data)}" style="font:900 {size}px/1.4 Modam;color:{color};--strong:{strong};white-space:nowrap"></div>'
+    so that no dot of one line touches the next. room: the height that source and headline may take together; words: only a part of the headline"""
+    data = json.dumps(dict(words=words or news.words, center=center, room=room, size=size, least=least, lines=lines, leading=1.36 if news.rtl else 1.24), ensure_ascii=False)
+    return f'<div class="head" data-headline="{escape(data)}" style="font:900 {size}px/1.4 Modam;color:{color};--strong:{strong};white-space:nowrap{";text-align:center" if center else ""}"></div>'
 
 
-def column(news, x, y, w, *items, gap=0):
+def column(news, x, y, w, *items, gap=0, center=False):
     """source and headline as one group, w wide, from the height y down"""
     return (f'<div class="a" style="left:{x}px;top:{y:.2f}px;width:{w}px;display:flex;flex-direction:column;'
-            f'align-items:flex-start;gap:{gap}px;direction:{news.t["dir"]}">{"".join(items)}</div>')
+            f'align-items:{"center" if center else "flex-start"};gap:{gap}px;direction:{news.t["dir"]}">{"".join(items)}</div>')
 
 
 GLOBE = f'<g fill="none" stroke="{WHITE}" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20"/></g>'

@@ -17,6 +17,10 @@
     let size = parseFloat(getComputedStyle(e).fontSize);
     while (e.scrollWidth > e.clientWidth+1 && size > 15) e.style.fontSize = (size -= .5)+'px'; });
 
+  document.querySelectorAll('[data-wrap]').forEach(e => {     // a short text of several lines in a box of this height
+    let size = parseFloat(getComputedStyle(e).fontSize);
+    while (e.scrollHeight > +e.dataset.wrap+2 && size > 15) e.style.fontSize = (size -= .5)+'px'; });
+
   // how far the letters of a line reach below (or above) its baseline, column by column, in type of 100 px
   const reach = (text, style, below, W) => {
     sheet.width = W; sheet.height = 260; const m = ink(text, style, 100);
@@ -45,7 +49,7 @@
     const look = (cuts, from) => {
       const all = [...cuts, n], k = all.length, w = all.map((b, i) => width(i ? all[i-1] : 0, b)), long = Math.max(...w);
       const size = Math.min(o.size, W/long, H/((k-1)*o.leading+1));
-      let cost = 5*(1-size/o.size)+.05*k+(k > 3 ? .3 : 0);   // a fourth line only for very long headlines
+      let cost = 5*(1-size/o.size)+.05*k+(k > 3 ? .3 : 0)+(size < o.least ? 3 : 0);   // a fourth line only for very long headlines
       if (!hand) {
         w.forEach((v, i) => { const lack = 1-v/long; cost += (i == k-1 ? .35 : 1)*lack*lack*1.6; });
         if (k > 1 && w[k-1]/long < .34) cost += .3;          // a last line of one short word
@@ -65,7 +69,7 @@
         d = c+1; while (d < b && o.words[d].strong == o.words[c].strong) d++;
         const s = document.createElement('span'); s.className = o.words[c].strong ? 'strong' : 'plain'; s.textContent = text(c, d);
         if (c > a) row.append(' '); row.append(s); }
-      row.style.transform = `translateX(${rtl ? m.right : -m.left}px)`;
+      row.style.transform = `translateX(${o.center ? (m.right-m.left)/2 : rtl ? m.right : -m.left}px)`;
       box.append(row); });
     const above = -((leading-1)/2+.115)*size, below = -((leading+1)/2-.955)*size;          // the column counts from the top of the letters to the baseline
     box.style.marginTop = above+'px'; box.style.marginBottom = below+'px';
@@ -73,4 +77,11 @@
     const low = ink(text(...rows[rows.length-1]), style, size).down;                         // so far the last line reaches below its baseline
     box.dataset.set = JSON.stringify({size, lines: rows.length, leading, tall, low, small: best.size < o.least});
   });
+  document.querySelectorAll('[data-set]').forEach(box => {    // two headlines in one column: together they are as tall as the column, and the lower one tells how far it reaches
+    const all = [...box.parentElement.children], heads = all.filter(e => e.dataset.set);
+    if (heads.length < 2) return;
+    const gap = parseFloat(getComputedStyle(box.parentElement).rowGap) || 0, own = heads.map(e => JSON.parse(e.dataset.set));
+    if (!heads[0].dataset.tail) { heads[0].dataset.tail = 1; heads[0].style.marginBottom = parseFloat(heads[0].style.marginBottom)+Math.max(0, own[0].low-6)+'px'; }
+    const tall = all.reduce((s, e) => { const c = getComputedStyle(e); return s+e.offsetHeight+parseFloat(c.marginTop)+parseFloat(c.marginBottom); }, gap*(all.length-1));
+    box.dataset.set = JSON.stringify({...JSON.parse(box.dataset.set), tall, low: own[own.length-1].low, small: own.some(o => o.small)}); });
 }

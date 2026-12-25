@@ -1,6 +1,7 @@
 """Real mountains for the maps: elevation -> news_card/assets/relief/REGION.webp
 
     python tools/build_relief.py FOLDER_FOR_THE_TILES
+    python tools/build_relief.py FOLDER_FOR_THE_TILES large      -> news_card/assets/large/: twice as large, for maps that fill the card
 
 The tiles come from the public Terrain Tiles (AWS open data; for these zoom levels SRTM, GMTED2010 and ETOPO1, public domain).
 Each picture has the projection of its map: light and shade of the slopes, the light from the upper left; flat land is a middle grey (128).
@@ -17,13 +18,17 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from news_card.maps import CENTRE, DATA, project  # noqa: E402
+from news_card.maps import CENTRE, atlas, project  # noqa: E402
 
-TILES, OUT = Path(sys.argv[1]), Path(__file__).resolve().parents[1]/"news_card"/"assets"/"relief"
+LARGE = "large" in sys.argv[2:]
+DATA = atlas(LARGE)
+TILES, OUT = Path(sys.argv[1]), Path(__file__).resolve().parents[1]/"news_card"/"assets"/("large" if LARGE else "relief")
 URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{}/{}/{}.png"
-WIDE = 1500                                                 # width of a picture
+WIDE = 3000 if LARGE else 1500                              # width of a picture
 MORE = .7, .6, .7, 1.15                                     # so much is seen to the left, above, to the right and below a region, in parts of its longer side
 ZOOM = {"afghanistan": 7, "middle_east": 6, "asia": 4, "europe": 5, "africa": 4, "america": 4, "world": 4}
+if LARGE:
+    ZOOM = {**ZOOM, "afghanistan": 8, "asia": 5, "africa": 5, "america": 5, "world": 5}
 STRONG = {"afghanistan": .2, "middle_east": .145, "asia": .145, "europe": .125, "africa": .135, "america": .15, "world": .135}     # spread of light and shade on a card
 
 
@@ -103,7 +108,7 @@ def build(region):
     land = mask(DATA["around"][region]["shape"] if region in DATA["around"] else DATA["regions"][region], centre, x0, y0, step, h.shape)
     v = .5+(v-.5)*cv2.GaussianBlur(cv2.dilate(land, np.ones((5, 5), np.uint8)), (0, 0), 1.2)/255.
     OUT.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(OUT/f"{region}.webp"), cv2.cvtColor((v.clip(0, 1)*255).astype(np.uint8), cv2.COLOR_GRAY2BGR), [cv2.IMWRITE_WEBP_QUALITY, 74])
+    cv2.imwrite(str(OUT/f"{region}.webp"), cv2.cvtColor((v.clip(0, 1)*255).astype(np.uint8), cv2.COLOR_GRAY2BGR), [cv2.IMWRITE_WEBP_QUALITY, 70 if LARGE else 74])
     low = cv2.resize((h/6000).clip(0, 1)*(land > 0), None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)
     cv2.imwrite(str(OUT/f"{region}-high.webp"), cv2.cvtColor((low*255).astype(np.uint8), cv2.COLOR_GRAY2BGR), [cv2.IMWRITE_WEBP_QUALITY, 80])
     print(region, v.shape, len(rows), "tiles", round(h.max()), "m, raised", round(steep, 1), (OUT/f"{region}.webp").stat().st_size//1024, "KB", flush=True)
@@ -112,8 +117,8 @@ def build(region):
 
 if __name__ == "__main__":
     TILES.mkdir(parents=True, exist_ok=True)
-    names = sys.argv[2:] or list(ZOOM)
-    with ThreadPoolExecutor(3) as pool:
+    names = [n for n in sys.argv[2:] if n != "large"] or list(ZOOM)
+    with ThreadPoolExecutor(2 if LARGE else 3) as pool:
         data = dict(zip(names, pool.map(build, names)))
     old = json.loads((OUT/"relief.json").read_text()) if (OUT/"relief.json").exists() else {}
     (OUT/"relief.json").write_text(json.dumps({**old, **data}, indent=1))
