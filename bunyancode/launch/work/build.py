@@ -130,8 +130,6 @@ def launch():
           'linear-gradient(0deg,#021B23 0,#021B23 420px,rgba(2,27,35,.9) 560px,rgba(2,27,35,0) 760px)"></div>')
     b += '<div class="abs" style="left:290px;top:270px;width:500px;height:500px;background:radial-gradient(closest-side,rgba(15,232,179,.38),rgba(15,232,179,.12) 55%,rgba(15,232,179,0))"></div>'
     b += header(1)
-    b += ('<div class="abs ps" style="top:150px;left:0;right:0;text-align:center;font-family:Amiri;font-size:40px;color:#CFF7EA;'
-          'text-shadow:0 0 18px rgba(15,232,179,.35)">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>')
     # the real mark, glowing inside the open doors
     b += (f'<img class="abs" src="{LOGO("mark-ondark")}" style="left:50%;top:395px;height:240px;transform:translateX(-50%);'
           'filter:drop-shadow(0 0 30px rgba(15,232,179,.55)) drop-shadow(0 18px 30px rgba(0,0,0,.55))">')
@@ -242,8 +240,7 @@ def launch_wide():
     b += f'<img class="abs" src="{LOGO("horizontal-nodesc-ondark")}" style="left:120px;top:96px;height:70px">'
     b += f'<img class="abs" src="{LOGO("mark-ondark")}" style="left:1322px;top:420px;height:230px;filter:drop-shadow(0 0 30px rgba(15,232,179,.55))">'
     b += ('<div class="abs" style="left:120px;width:980px;top:300px;text-align:right">'
-          '<div class="ps" style="font-family:Amiri;font-size:36px;color:#CFF7EA">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>'
-          '<div class="mono" style="font-size:22px;color:#0FE8B3;margin-top:28px;direction:ltr">GRAND OPENING</div>'
+          '<div class="mono" style="font-size:22px;color:#0FE8B3;margin-top:60px;direction:ltr">GRAND OPENING</div>'
           '<div class="ps" style="font-weight:900;font-size:104px;line-height:1.12;margin-top:10px">د بنیان کوډ دروازې<br><span style="color:#0FE8B3">پرانیستل شوې!</span></div>'
           '<div class="en" style="font-weight:600;font-size:34px;color:#CFE6E6;margin-top:24px">BunyanCode is officially open.</div>'
           '<div class="ps" style="font-weight:500;font-size:30px;color:#8FB9BD;margin-top:12px">محکم بنیاد، هوسا سبا — ستاسو د ډیجیټل راتلونکي لپاره</div></div>')
@@ -258,8 +255,6 @@ def launch_story():
           'linear-gradient(0deg,#021B23 0,#021B23 560px,rgba(2,27,35,.88) 650px,rgba(2,27,35,0) 780px)"></div>')
     b += '<div class="abs" style="left:290px;top:700px;width:500px;height:500px;background:radial-gradient(closest-side,rgba(15,232,179,.35),rgba(15,232,179,0))"></div>'
     b += f'<img class="abs" src="{LOGO("horizontal-nodesc-ondark")}" style="left:50%;transform:translateX(-50%);top:130px;height:66px">'
-    b += ('<div class="abs ps" style="top:250px;left:0;right:0;text-align:center;font-family:Amiri;font-size:40px;color:#CFF7EA">'
-          'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>')
     b += f'<img class="abs" src="{LOGO("mark-ondark")}" style="left:50%;top:822px;height:250px;transform:translateX(-50%);filter:drop-shadow(0 0 30px rgba(15,232,179,.55))">'
     b += ('<div class="abs" style="left:0;right:0;top:1240px;text-align:center">'
           '<div class="mono" style="font-size:24px;color:#0FE8B3">GRAND OPENING</div>'
