@@ -3,7 +3,7 @@ Instagram posts, service carousel, story, email banner.
 Every SVG is self-contained: text is converted to outlines (HarfBuzz + fontTools), logos and the Bunyan-wall
 pattern are inlined, so the files render the same everywhere without fonts.
 Writes social/svg/*.svg; work/social_png.js renders social/png/*.png at the exact platform size."""
-import pathlib, random, re, sys
+import json, pathlib, random, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from textpath import text
 
@@ -23,8 +23,12 @@ SERVICES = [  # (key, English, Pashto)
     ("support", "IT Support", "تخنیکي ملاتړ"),
 ]
 TAG_EN = "Engineering solid software."
-TAG_PS = "کلک بنسټ، هوښیار کوډ"
+TAG_PS = "محکم بنیاد، هوسا سبا"          # a strong foundation now, no hardship later
 SITE = "bunyan.codes"
+MAIL = "BunyanCodes@gmail.com"
+HANDLE = "@BunyanCodes"                   # the same name on every network
+NETS = json.loads((pathlib.Path(__file__).parent / "networks.json").read_text())   # Font Awesome Free brand icons, CC BY 4.0
+ORDER = ("facebook", "instagram", "x", "linkedin", "youtube", "tiktok")
 
 # ---------------- text ----------------
 FONTS = {"sora": "Sora[wght].ttf", "man": "Manrope[wght].ttf", "mono": "JetBrainsMono[wght].ttf", "vaz": "Vazirmatn[wght].ttf"}
@@ -40,6 +44,19 @@ def runs(parts, f, w, size, x, y, anchor="start", tracking=0):
     x0 = x - (tot if anchor == "end" else tot / 2 if anchor == "middle" else 0); out = []
     for (t, c), wd in zip(parts, ws):
         out.append(T_(t, f, w, size, x0, y, c, tracking=tracking)[0]); x0 += wd
+    return "".join(out), tot
+
+def nets(x, y, size, color, anchor="start", label=True, tcolor=None):
+    """the network icons in a row, then the one handle; y = middle of the row. returns (svg, width)"""
+    gap = size * .62; tsize = size * .74
+    tw = W_(HANDLE, "mono", 600, tsize, tracking=tsize * .04) if label else 0
+    tot = len(ORDER) * size + (len(ORDER) - 1) * gap + (size * .9 + tw if label else 0)
+    x0 = x - (tot if anchor == "end" else tot / 2 if anchor == "middle" else 0); out = []
+    for i, k in enumerate(ORDER):
+        n = NETS[k]; k_ = size / 512; ox = x0 + i * (size + gap) + (size - n["w"] * k_) / 2
+        out.append(f'<path transform="translate({ox:.1f} {y - size / 2:.1f}) scale({k_:.5f})" d="{n["d"]}" fill="{color}"/>')
+    if label:
+        out.append(T_(HANDLE, "mono", 600, tsize, x0 + tot - tw, y + tsize * .36, tcolor or color, tracking=tsize * .04)[0])
     return "".join(out), tot
 
 # ---------------- logos ----------------
@@ -162,6 +179,8 @@ def facebook():
     c, _ = chips_rows(items, 420, 370, 50, 1060, 12)
     b += c
     b += logo("horizontal-nodesc-ondark", 1180, 60, h=74)[0]
+    b += nets(422, 540, 26, M, tcolor="#CFE6E6")[0]
+    b += T_(MAIL, "mono", 500, 19, 1480, 549, "#8FB3B8", "end", 1.2)[0]
     svg("facebook-cover", W, H, b, "BunyanCode — Facebook cover 1640x624")
 
 def xheader():
@@ -171,6 +190,7 @@ def xheader():
     b += hero_text(420, 214, 64)
     items = [(k, e) for k, e, _ in SERVICES]
     c, _ = chips_rows(items, 420, 310, 44, 1020, 10); b += c
+    b += nets(422, 440, 22, M, tcolor="#CFE6E6")[0]
     b += logo("horizontal-nodesc-ondark", 1150, 44, h=64)[0]
     svg("x-header", W, H, b, "BunyanCode — X header 1500x500")
 
@@ -195,6 +215,7 @@ def youtube():
     b += runs([("Engineering ", "#fff"), ("solid", M), (" software.", "#fff")], "sora", 700, 78, sx + 10, sy + 290, tracking=-2.6)[0]
     b += T_(TAG_PS, "vaz", 600, 44, sx + 1536, sy + 290, "#A9C7CA", "end")[0]
     b += T_("SOFTWARE · WEB · MOBILE · NETWORK · SECURITY · AI · CLOUD · IT SUPPORT", "mono", 600, 24, sx + 12, sy + 372, "#8FB3B8", tracking=3.4)[0]
+    b += nets(sx + 1536, sy + 105, 34, M, "end", tcolor="#CFE6E6")[0]
     svg("youtube-banner", W, H, b, "BunyanCode — YouTube banner 2560x1440 (safe 1546x423)")
 
 def website():
@@ -208,6 +229,7 @@ def website():
     c, _ = chips_rows([(k, e) for k, e, _ in SERVICES], 144, 760, 54, 1180, 14); b += c
     b += mark("ondark", 1560, 470, 560)
     b += T_(SITE, "mono", 500, 24, 144, 1010, "#8FB3B8", tracking=2.4)[0]
+    b += nets(1780, 1002, 26, M, "end", tcolor="#CFE6E6")[0]
     svg("website-hero", W, H, b, "BunyanCode — website hero 1920x1080")
     # Open Graph / link preview
     W, H = 1200, 630
@@ -216,7 +238,7 @@ def website():
     b += runs([("Engineering ", "#fff"), ("solid", M)], "sora", 700, 80, 82, 320, tracking=-2.8)[0]
     b += runs([("software.", "#fff")], "sora", 700, 80, 82, 410, tracking=-2.8)[0]
     b += T_(TAG_PS, "vaz", 600, 36, 84, 480, "#A9C7CA")[0]
-    b += T_(SITE, "mono", 600, 22, 84, 566, M, tracking=2.4)[0]
+    b += T_(f"{SITE}  ·  {HANDLE}", "mono", 600, 22, 84, 566, M, tracking=2.4)[0]
     b += mark("ondark", 990, 330, 330)
     svg("website-og-image", W, H, b, "BunyanCode — Open Graph image 1200x630")
     # services section banner (light)
@@ -245,6 +267,7 @@ def instagram():
     b += runs([("stands", M), (".", "#fff")], "sora", 700, 104, 88, 925, tracking=-4)[0]
     b += T_(TAG_PS, "vaz", 600, 40, S - 92, 925, "#A9C7CA", "end")[0]
     b += T_(SITE, "mono", 500, 22, 92, 1010, "#8FB3B8", tracking=2.2)[0]
+    b += nets(S - 92, 1003, 22, M, "end", tcolor="#CFE6E6")[0]
     svg("instagram-post-intro", S, S, b, "BunyanCode — post 1080x1080")
     # services overview (square)
     b = wall(S, S, "navy", 62, 0.05) + f'<rect width="{S}" height="{S}" fill="{NAVY2}" opacity=".7"/>'
@@ -256,7 +279,7 @@ def instagram():
         b += icon(k, x + 28, y + 28, 50, M, 3.4)
         b += T_(en, "man", 800, 25, x + 28, y + 118, "#fff")[0]
         b += T_(ps, "vaz", 600, 26, x + 412, y + 64, "#A9C7CA", "end")[0]
-    b += logo("horizontal-nodesc-ondark", 90, 980, h=52)[0] + T_(SITE, "mono", 500, 20, S - 90, 1016, "#8FB3B8", "end", 2)[0]
+    b += logo("horizontal-nodesc-ondark", 90, 980, h=52)[0] + T_(f"{SITE}  ·  {HANDLE}", "mono", 500, 20, S - 90, 1016, "#8FB3B8", "end", 2)[0]
     svg("instagram-post-services", S, S, b, "BunyanCode — services post 1080x1080")
     # carousel 1080x1350: cover + 8 services
     W, H = 1080, 1350
@@ -266,7 +289,7 @@ def instagram():
     b += T_("What we", "sora", 700, 120, 88, 790, "#fff", tracking=-4.5)[0]
     b += T_("build.", "sora", 700, 120, 88, 920, M if False else "#fff", tracking=-4.5)[0]
     b += T_("زموږ خدمتونه", "vaz", 800, 76, W - 92, 1040, "#fff", "end")[0]
-    b += T_("SWIPE →", "mono", 700, 24, W - 92, 1250, "#C9FFEF", "end", 4)[0] + T_(SITE, "mono", 500, 22, 92, 1250, "#C9FFEF", tracking=2)[0]
+    b += T_("SWIPE →", "mono", 700, 24, W - 92, 1250, "#C9FFEF", "end", 4)[0] + T_(f"{SITE}  ·  {HANDLE}", "mono", 500, 22, 92, 1250, "#C9FFEF", tracking=2)[0]
     svg("carousel-00-cover", W, H, b, "BunyanCode — services carousel cover 1080x1350")
     for i, (k, en, ps) in enumerate(SERVICES):
         b = wall(W, H, "navy", 80 + i, 0.05) + f'<rect width="{W}" height="{H}" fill="url(#fadeB)"/>'
@@ -279,7 +302,7 @@ def instagram():
         b += T_(en, "sora", 700, fs, W / 2, 900, "#fff", "middle", tracking=-fs * 0.03)[0]
         b += T_(ps, "vaz", 700, 64, W / 2, 1010, M, "middle")[0]
         b += f'<rect x="{W/2-40}" y="1080" width="80" height="6" rx="3" fill="{G}"/>'
-        b += T_(SITE, "mono", 500, 22, W / 2, 1250, "#8FB3B8", "middle", 2)[0]
+        b += T_(f"{SITE}  ·  {HANDLE}", "mono", 500, 22, W / 2, 1250, "#8FB3B8", "middle", 2)[0]
         svg(f"carousel-{i+1:02d}-{k}", W, H, b, f"BunyanCode — {en} 1080x1350")
     # story 1080x1920
     W, H = 1080, 1920
@@ -292,7 +315,8 @@ def instagram():
         y = 940 + i * 102
         b += f'<rect x="110" y="{y}" width="860" height="86" rx="43" fill="#fff" fill-opacity=".06" stroke="{M}" stroke-opacity=".3" stroke-width="1.5"/>'
         b += icon(k, 140, y + 19, 48, M, 3.6) + T_(en, "man", 700, 28, 212, y + 53, "#fff")[0] + T_(ps, "vaz", 600, 28, 940, y + 55, "#A9C7CA", "end")[0]
-    b += T_(SITE, "mono", 600, 28, W / 2, 1810, M, "middle", 3)[0]
+    b += T_(SITE, "mono", 600, 28, W / 2, 1790, M, "middle", 3)[0]
+    b += nets(W / 2, 1850, 30, M, "middle", tcolor="#CFE6E6")[0]
     svg("instagram-story-services", W, H, b, "BunyanCode — story 1080x1920")
 
 def email():
@@ -300,7 +324,7 @@ def email():
     b = wall(W, H, "navy", 99, 0.05, 0.55) + f'<rect width="{W}" height="{H}" fill="url(#fadeL)"/>'
     b += logo("horizontal-nodesc-ondark", 32, 40, h=58)[0]
     b += runs([("Engineering ", "#fff"), ("solid", M), (" software.", "#fff")], "sora", 700, 26, 38, 140, tracking=-0.9)[0]
-    b += T_(SITE, "mono", 500, 14, 40, 172, "#8FB3B8", tracking=1.4)[0]
+    b += T_(f"{MAIL}  ·  {SITE}", "mono", 500, 13, 40, 172, "#8FB3B8", tracking=1.2)[0]
     svg("email-signature-banner", W, H, b, "BunyanCode — email banner 600x200")
 
 if __name__ == "__main__":

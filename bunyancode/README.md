@@ -1,7 +1,7 @@
 # BunyanCode Technologies — Brand Kit v1.0
 
 **Brand:** BunyanCode · **Company:** BunyanCode Technologies · **Short:** BC
-**Tagline:** *Engineering solid software.* · Pashto: «کلک بنسټ، هوښیار کوډ»
+**Tagline:** *Engineering solid software.* · Pashto: «محکم بنیاد، هوسا سبا» (a solid foundation, an easy tomorrow)
 
 ## Contents
 | Folder | What |
@@ -39,4 +39,6 @@ node work/export_png.js           # PNG + favicons
 node work/book.js                 # guidelines PDF + pages
 node work/assets.js               # social + business card
 ```
-Contact details on the stationery (`Your Name`, phone) are placeholders; website: `bunyan.codes`.
+Contacts: `BunyanCodes@gmail.com` · `bunyan.codes` · `@BunyanCodes` on Facebook, Instagram, X, LinkedIn, YouTube and TikTok.
+`Your Name` on the stationery is a placeholder.
+Network icons (`work/networks.json`): Font Awesome Free, CC BY 4.0, https://fontawesome.com/license/free

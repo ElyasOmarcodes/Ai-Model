@@ -12,7 +12,7 @@ IMG = lambda n: (R / "images" / f"{n}.jpg").as_uri()
 LOGO = lambda n: (B / "logo" / f"bunyancode-{n}.svg").as_uri()
 FONT = lambda n: (B / "brand" / "fonts" / n).as_uri()
 AMIRI = (B.parent / "fonts" / "google" / "Amiri-Bold.ttf").as_uri()
-SITE, MAIL = "bunyan.codes", "hello@bunyan.codes"
+SITE, MAIL, HANDLE = "bunyan.codes", "BunyanCodes@gmail.com", "@BunyanCodes"
 TOTAL = 11
 
 SERVICES = [
@@ -61,6 +61,14 @@ SERVICES = [
 SHIFT = dict(software=-190, web=-200, mobile=-190, network=-215, security=-195, ai=-170, cloud=-200, support=-200)
 
 EXTRA = {'mail': '<rect x="6" y="14" width="52" height="36" rx="5"/><path d="M8 18l24 17 24-17"/>'}
+NETS = __import__("json").loads((B / "work" / "networks.json").read_text())   # Font Awesome Free, CC BY 4.0
+def nets(size, color="#0FE8B3"):
+    """the network icons in a row: Facebook, Instagram, X, LinkedIn, YouTube, TikTok"""
+    one = lambda n: (f'<svg width="{size}" height="{size}" viewBox="{(n["w"] - 512) / 2} 0 512 512" style="flex:none">'
+                     f'<path d="{n["d"]}" fill="{color}"/></svg>')
+    return ('<span style="display:flex;gap:10px;direction:ltr">'
+            + "".join(one(NETS[k]) for k in ("facebook", "instagram", "x", "linkedin", "youtube", "tiktok")) + '</span>')
+
 def icon(k, size, color="#0FE8B3", sw=3.2):
     return (f'<svg width="{size}" height="{size}" viewBox="0 0 64 64" fill="none" stroke="{color}" stroke-width="{sw}" '
             f'stroke-linecap="round" stroke-linejoin="round">{(ICON | EXTRA)[k]}</svg>')
@@ -135,7 +143,7 @@ def launch():
           '<div class="en" style="font-weight:600;font-size:31px;color:#CFE6E6;margin-top:22px;letter-spacing:-.3px">'
           'BunyanCode is officially open.</div>'
           '<div class="ps" style="font-weight:500;font-size:27px;color:#8FB9BD;margin-top:12px">'
-          'کلک بنسټ، هوښیار کوډ — ستاسو د ډیجیټل راتلونکي لپاره</div></div>')
+          'محکم بنیاد، هوسا سبا — ستاسو د ډیجیټل راتلونکي لپاره</div></div>')
     # swipe call-to-action
     b += ('<div class="ftr"><div class="rail"></div></div>'
           '<div class="abs" style="left:50%;bottom:52px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;'
@@ -211,15 +219,16 @@ def contact():
           '<div class="ps" style="font-weight:900;font-size:84px;line-height:1.2;margin-top:16px">راځئ، ستاسو پروژه<br><span style="color:#0FE8B3">پیل کړو</span></div>'
           '<div class="ps" style="font-weight:500;font-size:28px;color:#B9D3D6;line-height:1.6;margin-top:16px">'
           'خپله اړتیا راسره شریکه کړئ — وړیا مشوره او د پروژې ارزونه درته وړاندې کوو.</div></div>')
-    rows = [("web", SITE, "وېب‌سایټ"), ("mail", MAIL, "برېښنالیک")]
-    y = 925
+    rows = [("web", SITE, "وېب‌سایټ"), ("mail", MAIL, "برېښنالیک"), ("nets", HANDLE, "ټولنیزې شبکې")]
+    y = 880
     for k, v, lab in rows:
-        b += (f'<div class="abs chf" style="--c:14px;left:180px;right:180px;top:{y}px;height:92px;background:rgba(15,232,179,.35)">'
+        lead = nets(30) if k == "nets" else icon(k, 40)
+        b += (f'<div class="abs chf" style="--c:14px;left:150px;right:150px;top:{y}px;height:88px;background:rgba(15,232,179,.35)">'
               f'<div class="abs chf" style="--c:13px;inset:1.5px;background:#05303A;display:flex;align-items:center;justify-content:space-between;padding:0 30px">'
-              f'<span style="display:flex;align-items:center;gap:18px">{icon(k, 40)}<span class="en" style="font-weight:600;font-size:31px">{v}</span></span>'
+              f'<span style="display:flex;align-items:center;gap:18px">{lead}<span class="en" style="font-weight:600;font-size:{27 if k == "nets" else 31}px">{v}</span></span>'
               f'<span class="ps" style="font-weight:600;font-size:24px;color:#8FB9BD">{lab}</span></div></div>')
-        y += 112
-    b += ('<div class="abs ps" style="left:0;right:0;top:1170px;text-align:center;font-weight:600;font-size:25px;color:#CFE6E6">'
+        y += 104
+    b += ('<div class="abs ps" style="left:0;right:0;top:1196px;text-align:center;font-weight:600;font-size:25px;color:#CFE6E6">'
           'موږ فالو کړئ او زموږ د پرانیستنې خبر له نورو سره شریک کړئ</div>')
     b += footer(11)
     page("11-contact", b)
@@ -237,7 +246,7 @@ def launch_wide():
           '<div class="mono" style="font-size:22px;color:#0FE8B3;margin-top:28px;direction:ltr">GRAND OPENING</div>'
           '<div class="ps" style="font-weight:900;font-size:104px;line-height:1.12;margin-top:10px">د بنیان کوډ دروازې<br><span style="color:#0FE8B3">پرانیستل شوې!</span></div>'
           '<div class="en" style="font-weight:600;font-size:34px;color:#CFE6E6;margin-top:24px">BunyanCode is officially open.</div>'
-          '<div class="ps" style="font-weight:500;font-size:30px;color:#8FB9BD;margin-top:12px">کلک بنسټ، هوښیار کوډ — ستاسو د ډیجیټل راتلونکي لپاره</div></div>')
+          '<div class="ps" style="font-weight:500;font-size:30px;color:#8FB9BD;margin-top:12px">محکم بنیاد، هوسا سبا — ستاسو د ډیجیټل راتلونکي لپاره</div></div>')
     b += (f'<div class="abs mono" style="left:120px;bottom:80px;font-size:24px;color:#8FB9BD;text-transform:none">{SITE}</div>'
           '<div class="abs mono" style="left:430px;bottom:80px;font-size:18px;color:#5F9AA0;letter-spacing:.2em">SOFTWARE · WEB · MOBILE · NETWORK · SECURITY · AI · CLOUD · IT SUPPORT</div>')
     page("launch-banner-1920x1080", b, W, H)
@@ -256,7 +265,7 @@ def launch_story():
           '<div class="mono" style="font-size:24px;color:#0FE8B3">GRAND OPENING</div>'
           '<div class="ps" style="font-weight:900;font-size:100px;line-height:1.12;margin-top:18px">د بنیان کوډ دروازې<br><span style="color:#0FE8B3">پرانیستل شوې!</span></div>'
           '<div class="en" style="font-weight:600;font-size:33px;color:#CFE6E6;margin-top:24px">BunyanCode is officially open.</div>'
-          '<div class="ps" style="font-weight:500;font-size:29px;color:#8FB9BD;margin-top:12px">کلک بنسټ، هوښیار کوډ</div>'
+          '<div class="ps" style="font-weight:500;font-size:29px;color:#8FB9BD;margin-top:12px">محکم بنیاد، هوسا سبا</div>'
           f'<div class="mono" style="font-size:28px;color:#0FE8B3;margin-top:60px;text-transform:none">{SITE}</div></div>')
     page("launch-story-1080x1920", b, W, H)
 
